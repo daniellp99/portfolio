@@ -31,13 +31,54 @@ content/       — static MDX + owner data
 - Skeletons export alongside their component from the same file.
 - Client components import actions directly; never import `*-queries.ts`.
 - Raw `@/lib/content/*` imports only inside feature query files and tests.
+- Prefer zero comments in `src/`; let types and structure carry intent.
 - After making changes, run `bun run lint` and fix all errors.
+
+## Version-matched Next.js docs
+
+Installed Next.js ships docs at `node_modules/next/dist/docs/` (mirrors nextjs.org/docs). Prefer these over training data or the live site.
+
+1. Search the index: `grep -i '<topic>' node_modules/next/dist/docs/llms.txt`
+2. Open the matching path under `node_modules/next/dist/docs/`
+3. If the term is missing from `llms.txt`, search the Markdown files themselves
+
+Useful entry points: `app/guides/ai-agents.md`, `app/guides/mcp.md`, `app/guides/instant-navigation.md`, `messages/` for error pages.
+
+## Runtime visibility (dev)
+
+- Start (or reuse) the Turbopack dev server: `bun run dev`. PID/port/URL live in `.next/dev/lock` — prefer the existing server instead of starting a second one.
+- Browser warnings/errors forward to the terminal via `logging.browserToTerminal` in `next.config.js`.
+- Next.js MCP endpoint: `/_next/mcp` (enabled; `experimental.mcpServer: true`). Project `.mcp.json` wires `next-devtools-mcp` so agents can call `get_errors`, `get_logs`, `get_routes`, `get_compilation_issues`, `compile_route`, `get_request_insights`, etc.
+- Browser view: install `agent-browser` (`npm i -g agent-browser@latest` when policy allows) and use the `next-dev-loop` skill to cross-check DOM/console/React tree against `/_next/mcp`.
+
+## Verification commands
+
+| Command              | When                                              |
+| -------------------- | ------------------------------------------------- |
+| `bun run lint`       | After every change (required)                     |
+| `bun run typecheck`  | Before finishing TypeScript / route-type work     |
+| `bun run knip`       | After adding/removing exports or dependencies     |
+| `bun run test`       | Unit tests under `src/`                           |
+| `bun run build`      | Production compile / Cache Components validation  |
+| `bun run build:e2e` then `bun run test:e2e` | Instant-navigation Playwright (`EXPOSE_TESTING_API=1`) |
+
+While iterating in `next dev`, prefer MCP `get_compilation_issues` / `compile_route` over a full build for compile feedback.
+
+## Skills
+
+Workflow Skills live under `.agents/skills/` (locked in `skills-lock.json`):
+
+| Skill                                 | Use when                                              |
+| ------------------------------------- | ----------------------------------------------------- |
+| `next-dev-loop`                       | Edit → verify against running `next dev` + browser    |
+| `next-partial-prefetching-optimizer`  | Tune Link-grid prefetch contracts after Partial Prefetching |
+
+Cache Components and Partial Prefetching are already adopted (`cacheComponents` / `partialPrefetching` in `next.config.js`). Framework knowledge comes from the bundled docs above; Skills cover multi-step workflows only.
 
 ## Testing / Instant navigation
 
 - Unit tests: `bun run test` (under `src/`).
 - Playwright `instant()` e2e (home → project prefetch lock): `bun run build:e2e` then `bun run test:e2e`. Requires `EXPOSE_TESTING_API=1` at build time (see `next.config.js`).
-- Agent Skill for future Link-grid prefetch work: `.agents/skills/next-partial-prefetching-optimizer`.
 
 See [CONTEXT.md](./CONTEXT.md) for domain-specific notes.
 
@@ -50,6 +91,14 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
 
 <!-- BEGIN:nextjs-agent-feedback -->
 
@@ -68,6 +117,6 @@ Continue the current user request without reporting immediately. Routine debuggi
 
 Retain qualifying friction even if it is later fixed or worked around; record the final outcome during the reporting pass.
 
-Before the final response, run one reporting pass. If candidates remain, from this file's directory run `npx --no-install next internal agent-feedback-instructions` once without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
+Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->

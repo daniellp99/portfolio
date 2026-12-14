@@ -1,12 +1,19 @@
 {
-  "version": 2,
   "skills": {
-    "next-partial-prefetching-optimizer": {
+    "next-dev-loop": {
+      "commit": "29d34f8625f87a4111bc1142249e0fc60b9aa6e2",
+      "computedHash": "7295a064e578716744de10dd24bff2b9a289354bb7c0fa525330201d44696b6c",
+      "skillPath": "skills/next-dev-loop/SKILL.md",
       "source": "vercel/next.js",
+      "sourceType": "github"
+    },
+    "next-partial-prefetching-optimizer": {
       "commit": "794836c3cbb750d1e34f99e210b39b7bdfbc4c58",
-      "sourceType": "github",
+      "computedHash": "c14905fe96b7cae2af2d359edbfa6f07cc1fae5ff94709ed58092834677dc24d",
       "skillPath": "skills/next-partial-prefetching-optimizer/SKILL.md",
-      "computedHash": "c14905fe96b7cae2af2d359edbfa6f07cc1fae5ff94709ed58092834677dc24d"
+      "source": "vercel/next.js",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

@@ -33,11 +33,18 @@ const nextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   typedRoutes: true,
+  // Forward browser warn/error to the terminal so agents reading `next dev`
+  // output see client failures (AI agents guide — Runtime visibility).
+  logging: {
+    browserToTerminal: "warn",
+  },
   experimental: {
     // Keep "latest" for tip-tracking minors; use `npx next@canary upgrade --agent=security`
     // (or temporarily "security") when responding to a patch-only advisory.
     agentUpgrade: "latest",
     agentFeedback: true,
+    // Built-in `/_next/mcp` for next-devtools-mcp / next-dev-loop (default true).
+    mcpServer: true,
     requestInsights: true,
     turbopackRustReactCompiler: true,
     // turbopackGc defaults to true in 16.5; keep explicit opt-in.
