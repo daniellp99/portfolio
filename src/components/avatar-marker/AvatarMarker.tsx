@@ -2,7 +2,7 @@
 
 import L from "leaflet";
 import { useState } from "react";
-import { Marker } from "react-leaflet";
+import { Marker, useMap } from "react-leaflet";
 
 import {
   AVATAR_MARKER_ROOT_ID,
@@ -19,7 +19,12 @@ export default function AvatarMarker({
   tooltip: string;
   markerRootId?: string;
 }) {
+  const map = useMap();
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+
+  if (!map.getPane("markerPane")) {
+    return null;
+  }
 
   const icon = L.divIcon(getAvatarMarkerDivIconOptions(markerRootId));
 
