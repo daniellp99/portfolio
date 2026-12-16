@@ -42,7 +42,11 @@ function attachMapLibreLayer(
     style: styleUrl,
     attributionControl: false,
   });
-  map.addLayer(layer);
+  try {
+    map.addLayer(layer);
+  } catch {
+    return () => {};
+  }
 
   const mlContainer = layer.getContainer();
   if (mlContainer.parentNode !== host) {
