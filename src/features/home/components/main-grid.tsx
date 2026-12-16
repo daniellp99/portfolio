@@ -75,10 +75,10 @@ export async function MainGrid() {
       ssrInitialWidth={gridInitialWidthFromHeaders(headerList)}
       allowedLayoutIds={allowedLayoutIds}
     >
-      <Card variant="item" key="me">
+      <Card variant="item" key="me" data-card-role="about">
         <AboutMe />
       </Card>
-      <Card variant="item" key="toggle-theme">
+      <Card variant="item" key="toggle-theme" data-card-role="chrome">
         <Suspense
           fallback={
             <div className="flex size-full items-center justify-center">
@@ -94,21 +94,30 @@ export async function MainGrid() {
           <ThemeToggle />
         </Suspense>
       </Card>
-      <Card variant="item" key="skills">
+      <Card variant="item" key="skills" data-card-role="about">
         <SkillsCard />
       </Card>
-      <Card variant="item" key="maps">
+      <Card variant="item" key="maps" data-card-role="about">
         <Suspense fallback={<MapCardSkeleton />}>
           <MapCard tooltip={ownerData.avatarMarkerTooltip} />
         </Suspense>
       </Card>
-      <Card variant="item" key="contributions" className="flex flex-col">
+      <Card
+        variant="item"
+        key="contributions"
+        data-card-role="activity"
+        className="flex flex-col"
+      >
         <Suspense fallback={<ContributionsCardSkeleton />}>
           <ContributionsCardLoader />
         </Suspense>
       </Card>
       {projectSlugs.map((projectSlug, index) => (
-        <Card variant="item" key={projectSlug}>
+        <Card
+          variant="item"
+          key={projectSlug}
+          data-card-role="project"
+        >
           <Suspense fallback={<ProjectCardSkeleton />}>
             <ProjectCard projectSlug={projectSlug} priority={index === 0} />
           </Suspense>
@@ -135,23 +144,32 @@ export async function MainGridSkeleton() {
       ssrInitialWidth={gridSectionInitialWidth(SKELETON_VIEWPORT_WIDTH)}
       allowedLayoutIds={allowedLayoutIds}
     >
-      <Card variant="item" key="me">
+      <Card variant="item" key="me" data-card-role="about">
         <Skeleton className="size-full" />
       </Card>
-      <Card variant="item" key="toggle-theme">
+      <Card variant="item" key="toggle-theme" data-card-role="chrome">
         <Skeleton className="size-full" />
       </Card>
-      <Card variant="item" key="skills">
+      <Card variant="item" key="skills" data-card-role="about">
         <Skeleton className="size-full" />
       </Card>
-      <Card variant="item" key="maps">
+      <Card variant="item" key="maps" data-card-role="about">
         <MapCardSkeleton />
       </Card>
-      <Card variant="item" key="contributions" className="flex flex-col">
+      <Card
+        variant="item"
+        key="contributions"
+        data-card-role="activity"
+        className="flex flex-col"
+      >
         <ContributionsCardSkeleton />
       </Card>
       {projectSlugs.map((projectSlug) => (
-        <Card variant="item" key={projectSlug}>
+        <Card
+          variant="item"
+          key={projectSlug}
+          data-card-role="project"
+        >
           <ProjectCardSkeleton />
         </Card>
       ))}

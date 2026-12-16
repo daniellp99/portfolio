@@ -121,6 +121,7 @@ export default function NavItemsClient({
       aria-label="Switch main grid view"
       aria-busy={isPending || undefined}
       data-pending={isPending || undefined}
+      data-active-tab={optimisticState.activeTab}
     >
       <PillTabs.Root
         value={optimisticState.activeTab}
