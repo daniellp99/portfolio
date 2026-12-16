@@ -634,6 +634,57 @@ pre code {
   contain-intrinsic-size: auto none auto 720px;
 }
 
+/*
+  Main-grid tab emphasis: soft-dim secondary cards.
+  Opt in only when motion is allowed (reduced-motion → no dim).
+  Skipped in Forced Colors (layout hierarchy only).
+*/
+@media (prefers-reduced-motion: no-preference) {
+  @media not (forced-colors: active) {
+    .peer:has([data-active-tab="About"]) ~ #main-grid [data-card-role="project"],
+    .peer:has([data-active-tab="Projects"]) ~ #main-grid [data-card-role="about"] {
+      opacity: 0.7;
+      transition: opacity 200ms ease-out;
+    }
+
+    .peer:has([data-active-tab="About"])
+      ~ #main-grid
+      [data-card-role="project"]:focus-within,
+    .peer:has([data-active-tab="Projects"])
+      ~ #main-grid
+      [data-card-role="about"]:focus-within,
+    .peer:has([data-active-tab="About"])
+      ~ #main-grid
+      .react-grid-item.react-draggable-dragging
+      > [data-card-role="project"],
+    .peer:has([data-active-tab="Projects"])
+      ~ #main-grid
+      .react-grid-item.react-draggable-dragging
+      > [data-card-role="about"],
+    .peer:has([data-active-tab="About"])
+      ~ #main-grid
+      .react-grid-item.resizing
+      > [data-card-role="project"],
+    .peer:has([data-active-tab="Projects"])
+      ~ #main-grid
+      .react-grid-item.resizing
+      > [data-card-role="about"] {
+      opacity: 1;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .peer:has([data-active-tab="About"])
+        ~ #main-grid
+        [data-card-role="project"]:hover,
+      .peer:has([data-active-tab="Projects"])
+        ~ #main-grid
+        [data-card-role="about"]:hover {
+        opacity: 1;
+      }
+    }
+  }
+}
+
 /* color / accessibility: Forced Colors Mode borders where chrome is color/shadow-only */
 @media (forced-colors: active) {
   .grid-item-card {
