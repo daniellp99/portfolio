@@ -19,7 +19,6 @@ const OPENFREEMAP_STYLES = {
 } as const;
 
 type ThemeMode = keyof typeof OPENFREEMAP_STYLES;
-type MapLibreLayer = ReturnType<typeof maplibreGL>;
 
 const MAPLIBRE_WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
 
@@ -52,98 +51,81 @@ function loadOpenFreeMapStyle(styleUrl: string) {
   return pending;
 }
 
-function bindMapLibreHost(
-  host: HTMLDivElement,
-  map: LeafletMap,
-  layer: MapLibreLayer,
-) {
-  const mlContainer = layer.getContainer();
-  if (mlContainer.parentNode !== host) {
-    host.appendChild(mlContainer);
-  }
-
-  const observer = new MutationObserver(() => {
-    host.style.width = mlContainer.style.width;
-    host.style.height = mlContainer.style.height;
-    const nextTransform = mlContainer.style.transform;
-    if (
-      nextTransform &&
-      nextTransform !== "translate3d(0px, 0px, 0px)" &&
-      nextTransform !== "translate3d(0, 0, 0)"
-    ) {
-      host.style.transform = nextTransform;
-    }
-    observer.disconnect();
-    mlContainer.style.transform = "translate3d(0px, 0px, 0px)";
-    observer.observe(mlContainer, {
-      attributes: true,
-      attributeFilter: ["style"],
-    });
-  });
-
-  host.style.width = mlContainer.style.width;
-  host.style.height = mlContainer.style.height;
-  host.style.transform = mlContainer.style.transform;
-  mlContainer.style.transform = "translate3d(0px, 0px, 0px)";
-  observer.observe(mlContainer, {
-    attributes: true,
-    attributeFilter: ["style"],
-  });
-
-  return () => {
-    observer.disconnect();
-    try {
-      const pane = map.getPane("tilePane");
-      if (
-        pane &&
-        mlContainer.parentNode &&
-        mlContainer.parentNode !== pane
-      ) {
-        pane.appendChild(mlContainer);
-      }
-      if (map.hasLayer(layer)) {
-        map.removeLayer(layer);
-      }
-    } catch {}
-  };
-}
-
 function attachMapLibreLayer(
   host: HTMLDivElement,
   map: LeafletMap,
   styleUrl: string,
 ) {
-  if (!map.getContainer().isConnected) {
-    return () => {};
-  }
-
-  let cancelled = false;
-  let detachHost: (() => void) | undefined;
-
   setWorkerUrl(MAPLIBRE_WORKER_URL);
 
-  void loadOpenFreeMapStyle(styleUrl)
-    .then((style) => {
-      if (cancelled || !host.isConnected || !map.getContainer().isConnected) {
-        return;
-      }
+  let cancelled = false;
+  let detach: (() => void) | undefined;
 
-      const layer = maplibreGL({
-        style,
-        attributionControl: false,
-      });
-      try {
-        map.addLayer(layer);
-      } catch {
-        return;
+  void loadOpenFreeMapStyle(styleUrl).then((style) => {
+    if (cancelled || !host.isConnected || !map.getContainer().isConnected) {
+      return;
+    }
+
+    const layer = maplibreGL({
+      style,
+      attributionControl: false,
+    });
+    map.addLayer(layer);
+
+    const mlContainer = layer.getContainer();
+    if (mlContainer.parentNode !== host) {
+      host.appendChild(mlContainer);
+    }
+
+    const observer = new MutationObserver(() => {
+      host.style.width = mlContainer.style.width;
+      host.style.height = mlContainer.style.height;
+      const nextTransform = mlContainer.style.transform;
+      if (
+        nextTransform &&
+        nextTransform !== "translate3d(0px, 0px, 0px)" &&
+        nextTransform !== "translate3d(0, 0, 0)"
+      ) {
+        host.style.transform = nextTransform;
       }
-      detachHost = bindMapLibreHost(host, map, layer);
-    })
-    .catch(() => {});
+      observer.disconnect();
+      mlContainer.style.transform = "translate3d(0px, 0px, 0px)";
+      observer.observe(mlContainer, {
+        attributes: true,
+        attributeFilter: ["style"],
+      });
+    });
+
+    host.style.width = mlContainer.style.width;
+    host.style.height = mlContainer.style.height;
+    host.style.transform = mlContainer.style.transform;
+    mlContainer.style.transform = "translate3d(0px, 0px, 0px)";
+    observer.observe(mlContainer, {
+      attributes: true,
+      attributeFilter: ["style"],
+    });
+
+    detach = () => {
+      observer.disconnect();
+      try {
+        const pane = map.getPane("tilePane");
+        if (
+          pane &&
+          mlContainer.parentNode &&
+          mlContainer.parentNode !== pane
+        ) {
+          pane.appendChild(mlContainer);
+        }
+        if (map.hasLayer(layer)) {
+          map.removeLayer(layer);
+        }
+      } catch {}
+    };
+  });
 
   return () => {
     cancelled = true;
-    detachHost?.();
+    detach?.();
   };
 }
 
