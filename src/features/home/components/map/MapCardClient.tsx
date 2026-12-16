@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { catchError } from "next/error";
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useEffectEvent, useState } from "react";
 
 import { MapCardSkeleton } from "@/features/home/components/map/MapCardSkeleton";
 import { MapRenderGate } from "@/features/home/components/map/MapRenderGate";
@@ -23,30 +23,34 @@ function MapIslandLoader({ tooltip }: { tooltip: string }) {
   const visible = useMapVisibility();
   const [shouldLoad, setShouldLoad] = useState(false);
 
+  const openIsland = useEffectEvent(() => {
+    startTransition(() => {
+      setShouldLoad(true);
+    });
+  });
+
   useEffect(() => {
     if (shouldLoad) return;
 
-    let cancelled = false;
     let frameId: number | undefined;
     let idleId: number | undefined;
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
-    const open = () => {
-      if (!cancelled) {
-        setShouldLoad(true);
-      }
-    };
-
     if (visible) {
-      frameId = requestAnimationFrame(open);
+      frameId = requestAnimationFrame(() => {
+        openIsland();
+      });
     } else if (typeof requestIdleCallback === "function") {
-      idleId = requestIdleCallback(open, { timeout: 4000 });
+      idleId = requestIdleCallback(() => {
+        openIsland();
+      }, { timeout: 4000 });
     } else {
-      timeoutId = setTimeout(open, 1500);
+      timeoutId = setTimeout(() => {
+        openIsland();
+      }, 1500);
     }
 
     return () => {
-      cancelled = true;
       if (frameId !== undefined) {
         cancelAnimationFrame(frameId);
       }

@@ -7,7 +7,14 @@ import {
 } from "@react-leaflet/core";
 import { Map as LeafletMap } from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useMap } from "react-leaflet";
 
 import { DEFAULT_CENTER, DEFAULT_ZOOM } from "@/lib/site/constants";
@@ -16,19 +23,20 @@ type LeafletHost = HTMLDivElement & { _leaflet_id?: number };
 
 function MapResizeSync() {
   const map = useMap();
+  const syncView = useEffectEvent(() => {
+    map.invalidateSize();
+    map.panTo(DEFAULT_CENTER, { animate: false });
+  });
 
   useEffect(() => {
     const container = map.getContainer();
     let frame = 0;
 
-    function syncView() {
-      map.invalidateSize();
-      map.panTo(DEFAULT_CENTER, { animate: false });
-    }
-
     function scheduleSync() {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(syncView);
+      frame = requestAnimationFrame(() => {
+        syncView();
+      });
     }
 
     const observer = new ResizeObserver(scheduleSync);
@@ -45,41 +53,40 @@ function MapResizeSync() {
 }
 
 export default function MapRoot({ children }: { children: ReactNode }) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
   const [context, setContext] = useState<LeafletContextInterface | null>(null);
-  const mapRef = useRef<LeafletMap | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const host = hostRef.current as LeafletHost | null;
+    if (!host) return;
+
+    delete host._leaflet_id;
+
+    const map = new LeafletMap(host, {
+      attributionControl: false,
+      zoomControl: false,
+      scrollWheelZoom: false,
+      doubleClickZoom: false,
+      dragging: false,
+      zoomAnimation: false,
+      minZoom: 1,
+      zoomSnap: 0.01,
+      maxZoom: 16,
+    });
+    map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+    setContext(createLeafletContext(map));
+
     return () => {
       try {
-        mapRef.current?.remove();
+        map.remove();
       } catch {}
-      mapRef.current = null;
+      setContext(null);
     };
   }, []);
 
   return (
     <div
-      ref={(node) => {
-        if (!node || mapRef.current) return;
-
-        const host = node as LeafletHost;
-        delete host._leaflet_id;
-
-        const map = new LeafletMap(host, {
-          attributionControl: false,
-          zoomControl: false,
-          scrollWheelZoom: false,
-          doubleClickZoom: false,
-          dragging: false,
-          zoomAnimation: false,
-          minZoom: 1,
-          zoomSnap: 0.01,
-          maxZoom: 16,
-        });
-        mapRef.current = map;
-        map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
-        setContext(createLeafletContext(map));
-      }}
+      ref={hostRef}
       className="isolate grid size-full [grid-template-areas:'map']"
     >
       {context ? (
