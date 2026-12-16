@@ -30,9 +30,6 @@ function MapResizeSync() {
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      try {
-        container.remove();
-      } catch {}
     };
   }, [map]);
 

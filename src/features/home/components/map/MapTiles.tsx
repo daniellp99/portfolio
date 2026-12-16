@@ -33,6 +33,10 @@ function attachMapLibreLayer(
   map: LeafletMap,
   styleUrl: string,
 ) {
+  if (!map.getContainer().isConnected) {
+    return () => {};
+  }
+
   setWorkerUrl(MAPLIBRE_WORKER_URL);
   const layer = maplibreGL({
     style: styleUrl,
