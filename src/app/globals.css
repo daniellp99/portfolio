@@ -253,6 +253,14 @@
   transition-property: max-width, translate, opacity;
 }
 
+@utility project-detail-preview {
+  --project-detail-preview: 1;
+}
+
+@utility project-preview-accent-text {
+  color: var(--project-accent);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -730,5 +738,38 @@ pre code {
   .contrib-cell[data-bucket="4"] {
     outline: 3px solid Highlight;
     outline-offset: -3px;
+  }
+}
+
+.project-detail-preview--accent {
+  --project-accent: oklch(0.55 0.08 250);
+}
+
+.project-detail-preview--accent a:focus-visible {
+  outline-color: var(--project-accent);
+}
+
+.project-detail-preview--accent .project-preview-accent-rule {
+  border-color: color-mix(in oklab, var(--project-accent) 40%, var(--border));
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .project-preview-reveal {
+      animation: project-preview-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+  }
+}
+
+@keyframes project-preview-reveal {
+  from {
+    opacity: 0.35;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

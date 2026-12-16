@@ -1,0 +1,86 @@
+import Link from "next/link";
+
+import { getProjectDetails } from "@/features/projects/projects-queries";
+
+import { ProjectDetailOptionA } from "./option-a";
+import { ProjectDetailOptionB } from "./option-b";
+import {
+  PREVIEW_ACCENTS,
+  PREVIEW_OPTIONS,
+  type PreviewOptionId,
+} from "./preview-constants";
+import { resolvePreviewSlug } from "./preview-content";
+import { PreviewDevBanner } from "./preview-shell";
+
+export async function ProjectDetailPreviewPage({
+  option,
+  slugParam,
+}: {
+  option: PreviewOptionId;
+  slugParam?: string;
+}) {
+  const slug = resolvePreviewSlug(slugParam);
+  const project = await getProjectDetails(slug);
+  const accentColor = PREVIEW_ACCENTS[slug];
+
+  return (
+    <div className="flex flex-col gap-8">
+      <PreviewDevBanner activeOption={option} slug={slug} />
+      {option === "a" ? <ProjectDetailOptionA project={project} /> : null}
+      {option === "b" ? <ProjectDetailOptionB project={project} /> : null}
+      {option === "a-c" ? (
+        <ProjectDetailOptionA project={project} accentColor={accentColor} />
+      ) : null}
+    </div>
+  );
+}
+
+export async function ProjectDetailPreviewHub({
+  slugParam,
+}: {
+  slugParam?: string;
+}) {
+  const slug = resolvePreviewSlug(slugParam);
+  const project = await getProjectDetails(slug);
+
+  return (
+    <div className="flex flex-col gap-8 pb-16">
+      <PreviewDevBanner slug={slug} />
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4">
+        <header className="space-y-3">
+          <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
+            Dev only
+          </p>
+          <h1 className="font-sans text-4xl font-bold tracking-tight text-balance">
+            Project detail redesign previews
+          </h1>
+          <p className="text-lg text-muted-foreground text-pretty">
+            Compare Options A, B, and A+C using real content from{" "}
+            <strong className="font-medium text-foreground">{project.name}</strong>
+            . Production{" "}
+            <code className="font-mono text-sm">/project/[slug]</code> is not
+            modified.
+          </p>
+        </header>
+        <ul className="grid gap-4 sm:grid-cols-3">
+          {PREVIEW_OPTIONS.map((option) => (
+            <li key={option.id}>
+              <Link
+                href={{
+                  pathname: option.href,
+                  query: { slug },
+                }}
+                className="block rounded-lg border border-border bg-card p-4 transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                <p className="font-semibold">{option.label}</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {option.summary}
+                </p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
