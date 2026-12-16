@@ -9,10 +9,8 @@ import { useTheme } from "next-themes";
 import {
   startTransition,
   useDeferredValue,
-  useEffect,
-  useEffectEvent,
-  useRef,
   useState,
+  type TransitionEvent,
 } from "react";
 import { createPortal } from "react-dom";
 
@@ -140,32 +138,6 @@ function MapLibreStyleLayer({
   const context = useLeafletContext();
   const map = context.map;
   const tilePane = map.getPane("tilePane") ?? null;
-  const hostRef = useRef<HTMLDivElement | null>(null);
-  const settleFade = useEffectEvent(() => {
-    onFadeSettled?.();
-  });
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host || !tilePane) return;
-    return attachMapLibreLayer(host, map, styleUrl);
-  }, [map, styleUrl, tilePane]);
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host || active || !onFadeSettled) return;
-
-    function onTransitionEnd(event: TransitionEvent) {
-      if (event.target !== host) return;
-      if (event.propertyName !== "opacity") return;
-      settleFade();
-    }
-
-    host.addEventListener("transitionend", onTransitionEnd);
-    return () => {
-      host.removeEventListener("transitionend", onTransitionEnd);
-    };
-  }, [active, onFadeSettled]);
 
   if (!tilePane) {
     return null;
@@ -173,7 +145,18 @@ function MapLibreStyleLayer({
 
   return createPortal(
     <div
-      ref={hostRef}
+      ref={(host) => {
+        if (!host) return;
+        return attachMapLibreLayer(host, map, styleUrl);
+      }}
+      onTransitionEnd={(event: TransitionEvent<HTMLDivElement>) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.propertyName !== "opacity") return;
+        if (active) return;
+        startTransition(() => {
+          onFadeSettled?.();
+        });
+      }}
       className="map-tiles-fade-host pointer-events-none absolute top-0 left-0"
       data-active={active ? "true" : "false"}
       aria-hidden={!active}
@@ -210,9 +193,7 @@ export default function MapTiles() {
           onFadeSettled={
             mode !== theme
               ? () => {
-                  startTransition(() => {
-                    setLayers(settleOutgoingLayers);
-                  });
+                  setLayers(settleOutgoingLayers);
                 }
               : undefined
           }
