@@ -3,7 +3,7 @@
 import { useLeafletContext } from "@react-leaflet/core";
 import { maplibreGL } from "@maplibre/maplibre-gl-leaflet";
 import type { Map as LeafletMap } from "leaflet";
-import { setWorkerUrl } from "maplibre-gl";
+import { setWorkerUrl, type StyleSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useTheme } from "next-themes";
 import {
@@ -19,6 +19,7 @@ const OPENFREEMAP_STYLES = {
 } as const;
 
 type ThemeMode = keyof typeof OPENFREEMAP_STYLES;
+type MapLibreLayer = ReturnType<typeof maplibreGL>;
 
 const MAPLIBRE_WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
 
@@ -28,26 +29,34 @@ type MapLibreStyleLayerProps = {
   onFadeSettled?: () => void;
 };
 
-function attachMapLibreLayer(
+const styleCache = new Map<string, Promise<StyleSpecification>>();
+
+function loadOpenFreeMapStyle(styleUrl: string) {
+  let pending = styleCache.get(styleUrl);
+  if (!pending) {
+    pending = fetch(styleUrl)
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`OpenFreeMap style failed (${res.status})`);
+        }
+        return res.text();
+      })
+      .then(
+        (raw) =>
+          JSON.parse(
+            raw.replaceAll('"circle-11"', '"circle_11"'),
+          ) as StyleSpecification,
+      );
+    styleCache.set(styleUrl, pending);
+  }
+  return pending;
+}
+
+function bindMapLibreHost(
   host: HTMLDivElement,
   map: LeafletMap,
-  styleUrl: string,
+  layer: MapLibreLayer,
 ) {
-  if (!map.getContainer().isConnected) {
-    return () => {};
-  }
-
-  setWorkerUrl(MAPLIBRE_WORKER_URL);
-  const layer = maplibreGL({
-    style: styleUrl,
-    attributionControl: false,
-  });
-  try {
-    map.addLayer(layer);
-  } catch {
-    return () => {};
-  }
-
   const mlContainer = layer.getContainer();
   if (mlContainer.parentNode !== host) {
     host.appendChild(mlContainer);
@@ -83,7 +92,6 @@ function attachMapLibreLayer(
 
   return () => {
     observer.disconnect();
-    // VT may reparent nodes during teardown; avoid removeChild NotFoundError.
     try {
       const pane = map.getPane("tilePane");
       if (
@@ -97,6 +105,45 @@ function attachMapLibreLayer(
         map.removeLayer(layer);
       }
     } catch {}
+  };
+}
+
+function attachMapLibreLayer(
+  host: HTMLDivElement,
+  map: LeafletMap,
+  styleUrl: string,
+) {
+  if (!map.getContainer().isConnected) {
+    return () => {};
+  }
+
+  let cancelled = false;
+  let detachHost: (() => void) | undefined;
+
+  setWorkerUrl(MAPLIBRE_WORKER_URL);
+
+  void loadOpenFreeMapStyle(styleUrl)
+    .then((style) => {
+      if (cancelled || !host.isConnected || !map.getContainer().isConnected) {
+        return;
+      }
+
+      const layer = maplibreGL({
+        style,
+        attributionControl: false,
+      });
+      try {
+        map.addLayer(layer);
+      } catch {
+        return;
+      }
+      detachHost = bindMapLibreHost(host, map, layer);
+    })
+    .catch(() => {});
+
+  return () => {
+    cancelled = true;
+    detachHost?.();
   };
 }
 
