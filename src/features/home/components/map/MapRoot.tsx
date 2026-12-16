@@ -8,11 +8,11 @@ import {
 import { Map as LeafletMap } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import {
-  useEffect,
   useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { useMap } from "react-leaflet";
@@ -21,6 +21,35 @@ import { DEFAULT_CENTER, DEFAULT_ZOOM } from "@/lib/site/constants";
 
 type LeafletHost = HTMLDivElement & { _leaflet_id?: number };
 
+type MapContextStore = {
+  subscribe: (onStoreChange: () => void) => () => void;
+  getSnapshot: () => LeafletContextInterface | null;
+  set: (next: LeafletContextInterface | null) => void;
+};
+
+function createMapContextStore(): MapContextStore {
+  let context: LeafletContextInterface | null = null;
+  const listeners = new Set<() => void>();
+
+  return {
+    subscribe(onStoreChange) {
+      listeners.add(onStoreChange);
+      return () => {
+        listeners.delete(onStoreChange);
+      };
+    },
+    getSnapshot() {
+      return context;
+    },
+    set(next) {
+      context = next;
+      listeners.forEach((listener) => {
+        listener();
+      });
+    },
+  };
+}
+
 function MapResizeSync() {
   const map = useMap();
   const syncView = useEffectEvent(() => {
@@ -28,7 +57,7 @@ function MapResizeSync() {
     map.panTo(DEFAULT_CENTER, { animate: false });
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const container = map.getContainer();
     let frame = 0;
 
@@ -54,7 +83,13 @@ function MapResizeSync() {
 
 export default function MapRoot({ children }: { children: ReactNode }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
-  const [context, setContext] = useState<LeafletContextInterface | null>(null);
+  const [store] = useState(createMapContextStore);
+
+  const context = useSyncExternalStore(
+    store.subscribe,
+    store.getSnapshot,
+    () => null,
+  );
 
   useLayoutEffect(() => {
     const host = hostRef.current as LeafletHost | null;
@@ -74,15 +109,15 @@ export default function MapRoot({ children }: { children: ReactNode }) {
       maxZoom: 16,
     });
     map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
-    setContext(createLeafletContext(map));
+    store.set(createLeafletContext(map));
 
     return () => {
       try {
         map.remove();
       } catch {}
-      setContext(null);
+      store.set(null);
     };
-  }, []);
+  }, [store]);
 
   return (
     <div
