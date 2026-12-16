@@ -7,6 +7,7 @@ import { CustomMDX } from "@/features/projects/components/mdx-remote";
 import { ImageGrid } from "@/features/projects/components/image-grid";
 import PostHogProjectView from "@/features/projects/components/posthog-project-view";
 import { ProjectDetailCover } from "@/features/projects/components/project-cover";
+import { ProjectDetailMeta } from "@/features/projects/components/project-detail-meta";
 import { ProjectJsonLd } from "@/features/projects/components/project-json-ld";
 import { ProjectTitleHeading } from "@/features/projects/components/project-title-heading";
 import { getProjectDetails } from "@/features/projects/projects-queries";
@@ -137,12 +138,13 @@ export async function ProjectDetail({ slug }: { slug: string }) {
       <div className="flex flex-col place-items-center gap-10">
         <article className="container mx-auto flex size-full flex-col gap-4 sm:flex-row">
           <section className="flex w-full flex-col space-y-4">
+            <ProjectDetailMeta project={project} />
             <ViewTransition
               name={`project-title-${slug}`}
               share="text-morph"
               default="none"
             >
-              <ProjectTitleHeading className="w-fit max-w-full font-sans text-6xl font-bold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <ProjectTitleHeading className="w-fit max-w-full font-sans text-6xl font-bold tracking-tight text-balance outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 {project.name}
               </ProjectTitleHeading>
             </ViewTransition>

@@ -24,14 +24,18 @@ export function PreviewDevBanner({
         <p className="text-pretty text-muted-foreground">
           <span className="font-medium text-foreground">Temporary preview</span>
           {" — "}
-          redesign options for visual comparison. Production{" "}
+          compare detail directions. Preferred path is{" "}
+          <strong className="font-medium text-foreground">
+            enriched existing
+          </strong>{" "}
+          (same structure + badges). Production{" "}
           <Link
             href={`/project/${slug}`}
             className="underline underline-offset-4 hover:text-foreground"
           >
             /project/{slug}
           </Link>{" "}
-          is unchanged.
+          now includes the enrichment meta row in this PR.
         </p>
         <nav aria-label="Preview options" className="flex flex-wrap gap-2">
           <Link
@@ -60,7 +64,11 @@ export function PreviewDevBanner({
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
                   buttonVariants({
-                    variant: isActive ? "secondary" : "outline",
+                    variant: isActive
+                      ? "secondary"
+                      : option.primary
+                        ? "outline"
+                        : "ghost",
                     size: "sm",
                   }),
                 )}

@@ -2,22 +2,32 @@ export const PREVIEW_DEFAULT_SLUG = "dump-fun";
 
 export const PREVIEW_OPTIONS = [
   {
+    id: "enriched",
+    href: "/dev/project-detail-preview/enriched",
+    label: "Enriched existing",
+    summary: "Current layout + status, links, roles, stack badges",
+    primary: true,
+  },
+  {
     id: "a",
     href: "/dev/project-detail-preview/a",
     label: "Option A",
-    summary: "Editorial media spine",
+    summary: "Earlier exploration — editorial media spine",
+    primary: false,
   },
   {
     id: "b",
     href: "/dev/project-detail-preview/b",
     label: "Option B",
-    summary: "Product stage + sticky meta",
+    summary: "Earlier exploration — product stage + sticky meta",
+    primary: false,
   },
   {
     id: "a-c",
     href: "/dev/project-detail-preview/a-c",
     label: "Option A+C",
-    summary: "Editorial spine + soft project accent",
+    summary: "Earlier exploration — editorial + soft accent",
+    primary: false,
   },
 ] as const;
 
