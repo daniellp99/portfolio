@@ -10,10 +10,7 @@ import { GridContainer } from "@/features/home/components/grid-container";
 import { getLayouts } from "@/features/home/home-queries";
 import type { Images } from "@/lib/content/display";
 import { IMAGE_GRID_LAYOUT_MODE } from "@/lib/site/constants";
-import {
-  gridSectionInitialWidth,
-  imageSrcsFromImages,
-} from "@/lib/site/grid";
+import { imageSrcsFromImages } from "@/lib/site/grid";
 import { imageGridCardSizes } from "@/lib/site/image-sizes";
 import {
   projectSearchParamsCache,
@@ -21,9 +18,13 @@ import {
 } from "@/lib/site/url-state";
 import { gridInitialWidthFromHeaders } from "@/lib/site/viewport-from-headers";
 
-const SKELETON_VIEWPORT_WIDTH = 1350;
-
-async function ImageGridSkeleton({ images }: { images: Images }) {
+function ImageGridSkeleton({
+  images,
+  ssrInitialWidth,
+}: {
+  images: Images;
+  ssrInitialWidth: number;
+}) {
   const imageSrcs = imageSrcsFromImages(images);
   const layoutPreset = projectSearchParamsCache.get("gridLayout");
   const layouts = getLayouts({
@@ -36,7 +37,7 @@ async function ImageGridSkeleton({ images }: { images: Images }) {
     <GridContainer
       layouts={layouts}
       mode={IMAGE_GRID_LAYOUT_MODE}
-      ssrInitialWidth={gridSectionInitialWidth(SKELETON_VIEWPORT_WIDTH)}
+      ssrInitialWidth={ssrInitialWidth}
       interactive={false}
       persistOptions={{
         mode: IMAGE_GRID_LAYOUT_MODE,
@@ -56,9 +57,14 @@ async function ImageGridSkeleton({ images }: { images: Images }) {
   );
 }
 
-async function ImageGrid({ images }: { images: Images }) {
+async function ImageGrid({
+  images,
+  ssrInitialWidth,
+}: {
+  images: Images;
+  ssrInitialWidth: number;
+}) {
   await navigation();
-  const headerList = await headers();
   const layoutPreset = projectSearchParamsCache.get("gridLayout");
   const imageSrcs = imageSrcsFromImages(images);
 
@@ -72,7 +78,7 @@ async function ImageGrid({ images }: { images: Images }) {
     <GridContainer
       layouts={layouts}
       mode={IMAGE_GRID_LAYOUT_MODE}
-      ssrInitialWidth={gridInitialWidthFromHeaders(headerList)}
+      ssrInitialWidth={ssrInitialWidth}
       persistOptions={{
         mode: IMAGE_GRID_LAYOUT_MODE,
         itemIds: imageSrcs,
@@ -106,10 +112,16 @@ export async function ImageGridFromSearchParams({
   searchParams: PageSearchParams;
 }) {
   await projectSearchParamsCache.parse(searchParams);
+  const headerList = await headers();
+  const ssrInitialWidth = gridInitialWidthFromHeaders(headerList);
 
   return (
-    <SlideSuspense fallback={<ImageGridSkeleton images={images} />}>
-      <ImageGrid images={images} />
+    <SlideSuspense
+      fallback={
+        <ImageGridSkeleton images={images} ssrInitialWidth={ssrInitialWidth} />
+      }
+    >
+      <ImageGrid images={images} ssrInitialWidth={ssrInitialWidth} />
     </SlideSuspense>
   );
 }

@@ -1,4 +1,3 @@
-import { headers } from "next/headers";
 import { connection } from "next/server";
 import {
   Suspense,
@@ -31,13 +30,9 @@ import {
 } from "@/features/projects/components/project-card";
 import { getProjectSlugs } from "@/features/projects/projects-queries";
 import { MAIN_GRID_LAYOUT_MODE } from "@/lib/site/constants";
-import {
-  gridSectionInitialWidth,
-  mainGridAllowedLayoutIds,
-} from "@/lib/site/grid";
+import { mainGridAllowedLayoutIds } from "@/lib/site/grid";
 import type { TabsType } from "@/lib/site/tabs";
 import { homeSearchParamsCache } from "@/lib/site/url-state";
-import { gridInitialWidthFromHeaders } from "@/lib/site/viewport-from-headers";
 import { cn } from "@/lib/utils";
 
 async function ContributionsCardLoader() {
@@ -178,11 +173,12 @@ function MainGridCards({
   );
 }
 
-export async function MainGrid() {
-  const [headerList, projectSlugs] = await Promise.all([
-    headers(),
-    getProjectSlugs(),
-  ]);
+export async function MainGrid({
+  ssrInitialWidth,
+}: {
+  ssrInitialWidth: number;
+}) {
+  const projectSlugs = await getProjectSlugs();
 
   const activeTab = homeSearchParamsCache.get("activeTab");
   const layoutPreset = homeSearchParamsCache.get("gridLayout");
@@ -198,7 +194,7 @@ export async function MainGrid() {
     <GridContainer
       layouts={layouts}
       mode={MAIN_GRID_LAYOUT_MODE}
-      ssrInitialWidth={gridInitialWidthFromHeaders(headerList)}
+      ssrInitialWidth={ssrInitialWidth}
       persistOptions={{
         mode: MAIN_GRID_LAYOUT_MODE,
         itemIds: allowedLayoutIds,
@@ -211,14 +207,14 @@ export async function MainGrid() {
   );
 }
 
-const SKELETON_VIEWPORT_WIDTH = 1350;
-
 async function MainGridSkeletonShell({
   activeTab,
   layoutPreset,
+  ssrInitialWidth,
 }: {
   activeTab: TabsType;
   layoutPreset: string | null;
+  ssrInitialWidth: number;
 }) {
   const projectSlugs = await getProjectSlugs();
   const layouts = getLayouts({
@@ -233,7 +229,7 @@ async function MainGridSkeletonShell({
     <GridContainer
       layouts={layouts}
       mode={MAIN_GRID_LAYOUT_MODE}
-      ssrInitialWidth={gridSectionInitialWidth(SKELETON_VIEWPORT_WIDTH)}
+      ssrInitialWidth={ssrInitialWidth}
       interactive={false}
       persistOptions={{
         mode: MAIN_GRID_LAYOUT_MODE,
@@ -247,15 +243,30 @@ async function MainGridSkeletonShell({
   );
 }
 
-export async function MainGridBootSkeleton() {
-  return <MainGridSkeletonShell activeTab="All" layoutPreset={null} />;
+export function MainGridBootSkeleton({
+  ssrInitialWidth,
+}: {
+  ssrInitialWidth: number;
+}) {
+  return (
+    <MainGridSkeletonShell
+      activeTab="All"
+      layoutPreset={null}
+      ssrInitialWidth={ssrInitialWidth}
+    />
+  );
 }
 
-export async function MainGridSkeleton() {
+export function MainGridSkeleton({
+  ssrInitialWidth,
+}: {
+  ssrInitialWidth: number;
+}) {
   return (
     <MainGridSkeletonShell
       activeTab={homeSearchParamsCache.get("activeTab")}
       layoutPreset={homeSearchParamsCache.get("gridLayout")}
+      ssrInitialWidth={ssrInitialWidth}
     />
   );
 }

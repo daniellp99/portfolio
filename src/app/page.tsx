@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { headers } from "next/headers";
 import { Suspense, ViewTransition } from "react";
 
 import DirectionalTransition from "@/components/DirectionalTransition";
@@ -16,6 +17,7 @@ import {
   homeSearchParamsCache,
   type PageSearchParams,
 } from "@/lib/site/url-state";
+import { gridInitialWidthFromHeaders } from "@/lib/site/viewport-from-headers";
 import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,14 +28,42 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function HomeGridFromSearchParams({
   searchParams,
+  ssrInitialWidth,
 }: {
   searchParams: PageSearchParams;
+  ssrInitialWidth: number;
 }) {
   await homeSearchParamsCache.parse(searchParams);
 
   return (
-    <Suspense fallback={<MainGridSkeleton />}>
-      <MainGrid />
+    <Suspense
+      fallback={<MainGridSkeleton ssrInitialWidth={ssrInitialWidth} />}
+    >
+      <MainGrid ssrInitialWidth={ssrInitialWidth} />
+    </Suspense>
+  );
+}
+
+async function HomeGrid({
+  searchParams,
+}: {
+  searchParams: PageSearchParams;
+}) {
+  const headerList = await headers();
+  const ssrInitialWidth = gridInitialWidthFromHeaders(headerList);
+
+  return (
+    <Suspense
+      fallback={
+        <ViewTransition enter="slide-up" default="none">
+          <MainGridBootSkeleton ssrInitialWidth={ssrInitialWidth} />
+        </ViewTransition>
+      }
+    >
+      <HomeGridFromSearchParams
+        searchParams={searchParams}
+        ssrInitialWidth={ssrInitialWidth}
+      />
     </Suspense>
   );
 }
@@ -48,14 +78,8 @@ export default function HomePage(props: { searchParams: PageSearchParams }) {
         aria-label="Portfolio grid"
         className={cn("group/main", GRID_SECTION_CLASS_NAME)}
       >
-        <Suspense
-          fallback={
-            <ViewTransition enter="slide-up" default="none">
-              <MainGridBootSkeleton />
-            </ViewTransition>
-          }
-        >
-          <HomeGridFromSearchParams searchParams={props.searchParams} />
+        <Suspense fallback={null}>
+          <HomeGrid searchParams={props.searchParams} />
         </Suspense>
       </section>
     </DirectionalTransition>
