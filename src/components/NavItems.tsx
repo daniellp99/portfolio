@@ -28,9 +28,9 @@ export default function NavItemsClient({
     history: "push",
     shallow: false,
   });
-  const [optimisticTab, setOptimisticTab] = useOptimistic(
-    activeTab ?? initialTab,
-  );
+  const liveTab = activeTab ?? initialTab;
+  const [optimisticTab, setOptimisticTab] = useOptimistic(liveTab);
+  const isPending = optimisticTab !== liveTab;
 
   function commitTab(tab: TabsType) {
     if (tab === optimisticTab) return;
@@ -56,6 +56,8 @@ export default function NavItemsClient({
     <div
       aria-label="Switch main grid view"
       data-active-tab={optimisticTab}
+      aria-busy={isPending || undefined}
+      data-pending={isPending || undefined}
     >
       <PillTabs.Root value={optimisticTab} onValueChange={handleValueChange}>
         <PillTabs.List size="default" aria-label="Main grid views">

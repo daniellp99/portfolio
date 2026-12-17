@@ -48,7 +48,9 @@ export function ContributionsMonthCalendar({
       : initialState;
 
   const [optimisticState, setOptimisticState] = useOptimistic(baseline);
-  const [isPending, setPendingOptimistic] = useOptimistic(false);
+  const isPending =
+    optimisticState.year !== baseline.year ||
+    optimisticState.month !== baseline.month;
 
   function commitMonth(
     next: ContributionsMonthFormState,
@@ -65,7 +67,6 @@ export function ContributionsMonthCalendar({
       next.year === current.year && next.month === current.month;
 
     startTransition(() => {
-      setPendingOptimistic(true);
       setOptimisticState(next);
       addTransitionType(intent === "next" ? "nav-forward" : "nav-back");
       void setHomeState({
