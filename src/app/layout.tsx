@@ -6,12 +6,14 @@ import { Metadata, Viewport } from "next";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Skeleton } from "@/components/ui/skeleton";
 
 import { ThemeProvider } from "@/components/Providers";
 import { SlideSuspense } from "@/components/SlideSuspense";
 import { NavBar } from "@/components/nav-bar";
-import { NavItems } from "@/features/home/components/nav-items";
+import {
+  NavItems,
+  NavItemsSkeleton,
+} from "@/features/home/components/nav-items";
 import { getOwnerData } from "@/features/owner/owner-queries";
 import { buildRootLayoutMetadata } from "@/lib/site/metadata";
 
@@ -37,10 +39,6 @@ export const viewport: Viewport = {
     { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
 };
-
-function NavItemsSkeleton() {
-  return <Skeleton variant="pill" className="h-12 w-68.25" />;
-}
 
 export default function RootLayout({
   children,

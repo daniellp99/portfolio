@@ -24,7 +24,7 @@ function mainGridTabLabelId(tabId: TabsType) {
   return `${mainGridTabId(tabId)}-label`;
 }
 
-export default function NavItemsClient() {
+export function NavItemsClient() {
   const [, startTransition] = useTransition();
   const [homeState, setHomeState] = useHomeQueryState({
     history: "push",
