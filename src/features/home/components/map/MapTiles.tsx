@@ -15,7 +15,7 @@ import {
 import { createPortal } from "react-dom";
 
 import { pauseMapLibreMap } from "@/features/home/components/map/map-libre";
-import { getMapRenderActiveSnapshot } from "@/features/home/components/map/map-visibility";
+import { getMapRenderActiveSnapshot } from "@/features/home/components/map/map-render-active";
 
 const OPENFREEMAP_STYLES = {
   light: "https://tiles.openfreemap.org/styles/positron",

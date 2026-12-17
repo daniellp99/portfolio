@@ -8,6 +8,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { setMapRenderActiveSnapshot } from "@/features/home/components/map/map-render-active";
+
 type ContentVisibilityAutoStateChangeEvent = Event & {
   skipped: boolean;
 };
@@ -19,7 +21,6 @@ type GateFlags = {
 
 const flagsByHost = new WeakMap<HTMLElement, GateFlags>();
 let pageVisible = true;
-let latestRenderActive = true;
 
 function getFlags(host: HTMLElement): GateFlags {
   let flags = flagsByHost.get(host);
@@ -99,7 +100,7 @@ function subscribeMapGate(host: HTMLElement, onStoreChange: () => void) {
 
 function isRenderActive(host: HTMLElement | null): boolean {
   const active = computeRenderActive(host);
-  latestRenderActive = active;
+  setMapRenderActiveSnapshot(active);
   return active;
 }
 
@@ -117,10 +118,6 @@ function useMapRenderActive(host: HTMLElement | null): boolean {
 }
 
 const MapVisibilityContext = createContext(true);
-
-export function getMapRenderActiveSnapshot(): boolean {
-  return latestRenderActive;
-}
 
 export function useMapVisibility(): boolean {
   return use(MapVisibilityContext);
