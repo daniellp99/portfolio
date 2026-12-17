@@ -1,13 +1,17 @@
 "use client";
 
-import type { Map as LeafletMap, MaplibreGL } from "leaflet";
 import { MinusIcon, PlusIcon } from "lucide-react";
-import type { Map as MapLibreMap } from "maplibre-gl";
-import { useRef, useState } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { useMap, useMapEvents } from "react-leaflet";
 
 import { Button } from "@/components/ui/button";
 
+import { getMapLibreMap } from "@/features/home/components/map/map-libre";
+import {
+  getMapViewSnapshot,
+  setMapViewSnapshot,
+  subscribeMapView,
+} from "@/features/home/components/map/map-view-store";
 import { DEFAULT_CENTER, DEFAULT_ZOOM } from "@/lib/site/constants";
 import { cn } from "@/lib/utils";
 
@@ -19,26 +23,22 @@ function leafletZoomToMapLibre(zoom: number) {
   return zoom - 1;
 }
 
-function getMapLibreMap(map: LeafletMap): MapLibreMap | null {
-  let glMap: MapLibreMap | null = null;
-  map.eachLayer((layer) => {
-    if (glMap) return;
-    const candidate = layer as MaplibreGL;
-    if (typeof candidate.getMaplibreMap === "function") {
-      glMap = candidate.getMaplibreMap();
-    }
-  });
-  return glMap;
-}
-
 export default function MapZoomControls() {
   const map = useMap();
-  const [zoomLevel, setZoomLevel] = useState(DEFAULT_ZOOM);
+  const zoomLevel = useSyncExternalStore(
+    subscribeMapView,
+    () => getMapViewSnapshot().zoom,
+    () => DEFAULT_ZOOM,
+  );
   const zoomGenRef = useRef(0);
 
   useMapEvents({
     zoomend: () => {
-      setZoomLevel(map.getZoom());
+      const center = map.getCenter();
+      setMapViewSnapshot({
+        center: [center.lat, center.lng],
+        zoom: map.getZoom(),
+      });
     },
   });
 
@@ -50,7 +50,10 @@ export default function MapZoomControls() {
     if (clamped === zoomLevel) return;
 
     const gen = ++zoomGenRef.current;
-    setZoomLevel(clamped);
+    setMapViewSnapshot({
+      center: DEFAULT_CENTER,
+      zoom: clamped,
+    });
 
     const [lat, lng] = DEFAULT_CENTER;
     const glMap = getMapLibreMap(map);

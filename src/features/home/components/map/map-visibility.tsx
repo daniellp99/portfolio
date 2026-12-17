@@ -18,6 +18,8 @@ type GateFlags = {
 };
 
 const flagsByHost = new WeakMap<HTMLElement, GateFlags>();
+let pageVisible = true;
+let latestRenderActive = true;
 
 function getFlags(host: HTMLElement): GateFlags {
   let flags = flagsByHost.get(host);
@@ -36,10 +38,25 @@ function supportsContentVisibility(): boolean {
   );
 }
 
+function computeRenderActive(host: HTMLElement | null): boolean {
+  if (!host) {
+    return true;
+  }
+  if (typeof document !== "undefined") {
+    pageVisible = document.visibilityState === "visible";
+  }
+  if (!pageVisible) {
+    return false;
+  }
+  const { skipped, intersecting } = getFlags(host);
+  return !skipped && intersecting;
+}
+
 function subscribeMapGate(host: HTMLElement, onStoreChange: () => void) {
   const flags = getFlags(host);
 
   const onVisibility = () => {
+    pageVisible = document.visibilityState === "visible";
     onStoreChange();
   };
   document.addEventListener("visibilitychange", onVisibility);
@@ -81,14 +98,9 @@ function subscribeMapGate(host: HTMLElement, onStoreChange: () => void) {
 }
 
 function isRenderActive(host: HTMLElement | null): boolean {
-  if (!host) {
-    return true;
-  }
-  if (document.visibilityState !== "visible") {
-    return false;
-  }
-  const { skipped, intersecting } = getFlags(host);
-  return !skipped && intersecting;
+  const active = computeRenderActive(host);
+  latestRenderActive = active;
+  return active;
 }
 
 function useMapRenderActive(host: HTMLElement | null): boolean {
@@ -105,6 +117,10 @@ function useMapRenderActive(host: HTMLElement | null): boolean {
 }
 
 const MapVisibilityContext = createContext(true);
+
+export function getMapRenderActiveSnapshot(): boolean {
+  return latestRenderActive;
+}
 
 export function useMapVisibility(): boolean {
   return use(MapVisibilityContext);
