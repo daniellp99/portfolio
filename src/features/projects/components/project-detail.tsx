@@ -11,6 +11,7 @@ import { ProjectJsonLd } from "@/features/projects/components/project-json-ld";
 import { ProjectTitleHeading } from "@/features/projects/components/project-title-heading";
 import { getProjectDetails } from "@/features/projects/projects-queries";
 import { GRID_SECTION_CLASS_NAME } from "@/lib/site/grid";
+import type { PageSearchParams } from "@/lib/site/url-state";
 
 const typesetSectionClassName = "typeset typeset-docs max-w-[37em] size-full";
 
@@ -132,7 +133,7 @@ export async function ProjectDetail({
   searchParams,
 }: {
   slug: string;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  searchParams: PageSearchParams;
 }) {
   const project = await getProjectDetails(slug);
 

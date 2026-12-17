@@ -1,7 +1,6 @@
 import {
   createLoader,
   createParser,
-  createSearchParamsCache,
   parseAsStringLiteral,
   type UrlKeys,
 } from "nuqs/server";
@@ -52,7 +51,7 @@ const homeUrlKeys = {
   gridLayout: "layout",
 } as const satisfies UrlKeys<typeof homeParsers>;
 
-export const homeSearchParamsCache = createSearchParamsCache(homeParsers, {
+export const loadHomeSearchParams = createLoader(homeParsers, {
   urlKeys: homeUrlKeys,
 });
 
@@ -79,3 +78,7 @@ export const projectQueryStateOptions = {
   scroll: false as const,
   clearOnDefault: true as const,
 };
+
+export type PageSearchParams = Promise<
+  Record<string, string | string[] | undefined>
+>;

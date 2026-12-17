@@ -12,10 +12,7 @@ import {
   getProjectSlugs,
 } from "@/features/projects/projects-queries";
 import { buildProjectPageMetadata } from "@/lib/site/metadata";
-
-type PageSearchParams = Promise<
-  Record<string, string | string[] | undefined>
->;
+import type { PageSearchParams } from "@/lib/site/url-state";
 
 export const ensureStatic = "prefetch";
 

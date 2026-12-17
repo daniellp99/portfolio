@@ -12,7 +12,10 @@ import {
   ContributionsCardSkeleton,
 } from "@/features/contributions/components/contributions-card";
 import { getGithubContributionsForMonth } from "@/features/contributions/contributions-queries";
-import { resolveContributionsYearMonth } from "@/features/contributions/lib/contributions-month";
+import {
+  resolveContributionsYearMonth,
+  type ContributionsYearMonth,
+} from "@/features/contributions/lib/contributions-month";
 import { GridContainer } from "@/features/home/components/grid-container";
 import { MapCard } from "@/features/home/components/map/MapCard";
 import { MapCardSkeleton } from "@/features/home/components/map/MapCardSkeleton";
@@ -32,16 +35,21 @@ import {
   gridSectionInitialWidth,
   mainGridAllowedLayoutIds,
 } from "@/lib/site/grid";
-import { homeSearchParamsCache } from "@/lib/site/url-state";
+import {
+  loadHomeSearchParams,
+  type PageSearchParams,
+} from "@/lib/site/url-state";
 import { gridInitialWidthFromHeaders } from "@/lib/site/viewport-from-headers";
 
-async function ContributionsCardLoader() {
+async function ContributionsCardLoader({
+  contributionsMonth,
+}: {
+  contributionsMonth: ContributionsYearMonth | null;
+}) {
   await connection();
   const ownerData = getOwnerData();
   const login = ownerData.githubUser.trim();
-  const { year, month } = resolveContributionsYearMonth(
-    homeSearchParamsCache.get("contributionsMonth"),
-  );
+  const { year, month } = resolveContributionsYearMonth(contributionsMonth);
 
   const contributionsPromise = login
     ? getGithubContributionsForMonth(login, year, month)
@@ -56,15 +64,19 @@ async function ContributionsCardLoader() {
   );
 }
 
-export async function MainGrid() {
-  const [headerList, projectSlugs] = await Promise.all([
+export async function MainGrid({
+  searchParams,
+}: {
+  searchParams: PageSearchParams;
+}) {
+  const [headerList, projectSlugs, url] = await Promise.all([
     headers(),
     getProjectSlugs(),
+    loadHomeSearchParams(searchParams),
   ]);
 
   const ownerData = getOwnerData();
-  const activeTab = homeSearchParamsCache.get("activeTab");
-  const layoutPreset = homeSearchParamsCache.get("gridLayout");
+  const { activeTab, gridLayout: layoutPreset, contributionsMonth } = url;
   const layouts = getLayouts({
     mode: MAIN_GRID_LAYOUT_MODE,
     activeTab,
@@ -119,7 +131,7 @@ export async function MainGrid() {
         className="flex flex-col"
       >
         <Suspense fallback={<ContributionsCardSkeleton />}>
-          <ContributionsCardLoader />
+          <ContributionsCardLoader contributionsMonth={contributionsMonth} />
         </Suspense>
       </Card>
       {projectSlugs.map((projectSlug, index) => (

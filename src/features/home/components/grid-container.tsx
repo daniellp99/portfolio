@@ -59,12 +59,12 @@ function GridContainerLayout({
     return () => observer.disconnect();
   }, []);
 
-  const staticGrid = (
+  const grid = (
     <GridResponsive
       layouts={layouts}
       mode={mode}
       width={width}
-      interactive={false}
+      interactive={interactive}
       persistOptions={persistOptions}
     >
       {children}
@@ -74,19 +74,23 @@ function GridContainerLayout({
   return (
     <div ref={containerRef} className="relative w-full max-w-full">
       {interactive ? (
-        <Suspense fallback={staticGrid}>
-          <GridResponsive
-            layouts={layouts}
-            mode={mode}
-            width={width}
-            interactive
-            persistOptions={persistOptions}
-          >
-            {children}
-          </GridResponsive>
+        <Suspense
+          fallback={
+            <GridResponsive
+              layouts={layouts}
+              mode={mode}
+              width={width}
+              interactive={false}
+              persistOptions={persistOptions}
+            >
+              {null}
+            </GridResponsive>
+          }
+        >
+          {grid}
         </Suspense>
       ) : (
-        staticGrid
+        grid
       )}
     </div>
   );

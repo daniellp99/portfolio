@@ -15,12 +15,8 @@ import { getOwnerData } from "@/features/owner/owner-queries";
 import { MAIN_GRID_TABPANEL_ID } from "@/lib/site/constants";
 import { GRID_SECTION_CLASS_NAME } from "@/lib/site/grid";
 import { buildHomeMetadata } from "@/lib/site/metadata";
-import { homeSearchParamsCache } from "@/lib/site/url-state";
+import type { PageSearchParams } from "@/lib/site/url-state";
 import { cn } from "@/lib/utils";
-
-type PageSearchParams = Promise<
-  Record<string, string | string[] | undefined>
->;
 
 export async function generateMetadata(): Promise<Metadata> {
   const ownerData = getOwnerData();
@@ -32,19 +28,16 @@ function NavItemsSkeleton() {
   return <Skeleton variant="pill" className="h-12 w-68.25" />;
 }
 
-async function HomeContent({
-  searchParams,
-  contactEmail,
-}: {
-  searchParams: PageSearchParams;
-  contactEmail: string;
-}) {
-  await homeSearchParamsCache.parse(searchParams);
+export default function HomePage(props: { searchParams: PageSearchParams }) {
+  const contactEmail = getOwnerData().email;
 
   return (
-    <>
+    <DirectionalTransition>
+      <HomeJsonLd />
       <NavBar contactEmail={contactEmail}>
-        <NavItems />
+        <SlideSuspense fallback={<NavItemsSkeleton />}>
+          <NavItems searchParams={props.searchParams} />
+        </SlideSuspense>
       </NavBar>
       <section
         id={MAIN_GRID_TABPANEL_ID}
@@ -52,40 +45,10 @@ async function HomeContent({
         aria-label="Portfolio grid"
         className={cn("group/main", GRID_SECTION_CLASS_NAME)}
       >
-        <MainGrid />
+        <SlideSuspense fallback={<MainGridSkeleton />}>
+          <MainGrid searchParams={props.searchParams} />
+        </SlideSuspense>
       </section>
-    </>
-  );
-}
-
-export default function HomePage(props: { searchParams: PageSearchParams }) {
-  const contactEmail = getOwnerData().email;
-
-  return (
-    <DirectionalTransition>
-      <HomeJsonLd />
-      <SlideSuspense
-        fallback={
-          <>
-            <NavBar contactEmail={contactEmail}>
-              <NavItemsSkeleton />
-            </NavBar>
-            <section
-              id={MAIN_GRID_TABPANEL_ID}
-              role="tabpanel"
-              aria-label="Portfolio grid"
-              className={cn("group/main", GRID_SECTION_CLASS_NAME)}
-            >
-              <MainGridSkeleton />
-            </section>
-          </>
-        }
-      >
-        <HomeContent
-          searchParams={props.searchParams}
-          contactEmail={contactEmail}
-        />
-      </SlideSuspense>
     </DirectionalTransition>
   );
 }
