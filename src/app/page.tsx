@@ -11,10 +11,7 @@ import {
 import { HomeJsonLd } from "@/features/owner/components/home-json-ld";
 import { getOwnerData } from "@/features/owner/owner-queries";
 import { MAIN_GRID_TABPANEL_ID } from "@/lib/site/constants";
-import {
-  GRID_SECTION_CLASS_NAME,
-  gridSectionInitialWidth,
-} from "@/lib/site/grid";
+import { GRID_SECTION_CLASS_NAME } from "@/lib/site/grid";
 import { buildHomeMetadata } from "@/lib/site/metadata";
 import {
   homeSearchParamsCache,
@@ -22,8 +19,6 @@ import {
 } from "@/lib/site/url-state";
 import { gridInitialWidthFromHeaders } from "@/lib/site/viewport-from-headers";
 import { cn } from "@/lib/utils";
-
-const BOOT_SSR_FALLBACK_WIDTH = gridSectionInitialWidth(1350);
 
 export async function generateMetadata(): Promise<Metadata> {
   const ownerData = getOwnerData();
@@ -85,11 +80,7 @@ export default function HomePage(props: { searchParams: PageSearchParams }) {
         aria-label="Portfolio grid"
         className={cn("group/main", GRID_SECTION_CLASS_NAME)}
       >
-        <Suspense
-          fallback={
-            <MainGridBootSkeleton ssrInitialWidth={BOOT_SSR_FALLBACK_WIDTH} />
-          }
-        >
+        <Suspense fallback={null}>
           <HomeGrid searchParams={props.searchParams} />
         </Suspense>
       </section>
