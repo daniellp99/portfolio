@@ -5,6 +5,7 @@ import DirectionalTransition from "@/components/DirectionalTransition";
 import { SlideSuspense } from "@/components/SlideSuspense";
 import {
   MainGrid,
+  MainGridBootSkeleton,
   MainGridSkeleton,
 } from "@/features/home/components/main-grid";
 import { HomeJsonLd } from "@/features/owner/components/home-json-ld";
@@ -48,7 +49,7 @@ export default function HomePage(props: { searchParams: PageSearchParams }) {
         aria-label="Portfolio grid"
         className={cn("group/main", GRID_SECTION_CLASS_NAME)}
       >
-        <Suspense fallback={null}>
+        <Suspense fallback={<MainGridBootSkeleton />}>
           <HomeGridFromSearchParams searchParams={props.searchParams} />
         </Suspense>
       </section>

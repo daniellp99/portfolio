@@ -30,6 +30,7 @@ import {
   gridSectionInitialWidth,
   mainGridAllowedLayoutIds,
 } from "@/lib/site/grid";
+import type { TabsType } from "@/lib/site/tabs";
 import { homeSearchParamsCache } from "@/lib/site/url-state";
 import { gridInitialWidthFromHeaders } from "@/lib/site/viewport-from-headers";
 
@@ -164,10 +165,14 @@ export async function MainGrid() {
 
 const SKELETON_VIEWPORT_WIDTH = 1350;
 
-export async function MainGridSkeleton() {
+async function MainGridSkeletonShell({
+  activeTab,
+  layoutPreset,
+}: {
+  activeTab: TabsType;
+  layoutPreset: string | null;
+}) {
   const projectSlugs = await getProjectSlugs();
-  const activeTab = homeSearchParamsCache.get("activeTab");
-  const layoutPreset = homeSearchParamsCache.get("gridLayout");
   const layouts = getLayouts({
     mode: MAIN_GRID_LAYOUT_MODE,
     activeTab,
@@ -191,5 +196,23 @@ export async function MainGridSkeleton() {
     >
       <MainGridCards projectSlugs={projectSlugs} skeleton />
     </GridContainer>
+  );
+}
+
+export async function MainGridBootSkeleton() {
+  return (
+    <MainGridSkeletonShell
+      activeTab="All"
+      layoutPreset={null}
+    />
+  );
+}
+
+export async function MainGridSkeleton() {
+  return (
+    <MainGridSkeletonShell
+      activeTab={homeSearchParamsCache.get("activeTab")}
+      layoutPreset={homeSearchParamsCache.get("gridLayout")}
+    />
   );
 }
