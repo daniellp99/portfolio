@@ -124,7 +124,10 @@ function PillTabsList({
   const listRef = useRef<HTMLDivElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
   const activeValueRef = useRef(activeValue);
-  activeValueRef.current = activeValue;
+
+  useLayoutEffect(() => {
+    activeValueRef.current = activeValue;
+  }, [activeValue]);
 
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -135,15 +138,16 @@ function PillTabsList({
 
     const update = () => {
       if (cancelled) return;
+      const value = activeValueRef.current;
       const activeVt = document.activeViewTransition;
       if (!activeVt) {
         setIndicatorTransitionEnabled(indicator, true);
-        syncIndicator(list, indicator, activeValueRef.current);
+        syncIndicator(list, indicator, value);
         return;
       }
 
       setIndicatorTransitionEnabled(indicator, false);
-      syncIndicator(list, indicator, activeValueRef.current);
+      syncIndicator(list, indicator, value);
       void activeVt.finished.finally(() => {
         if (cancelled || !indicator.isConnected) return;
         setIndicatorTransitionEnabled(indicator, true);
