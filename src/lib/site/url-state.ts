@@ -1,6 +1,6 @@
 import {
-  createLoader,
   createParser,
+  createSearchParamsCache,
   createSerializer,
   parseAsStringLiteral,
   type UrlKeys,
@@ -52,7 +52,7 @@ const homeUrlKeys = {
   gridLayout: "layout",
 } as const satisfies UrlKeys<typeof homeParsers>;
 
-export const loadHomeSearchParams = createLoader(homeParsers, {
+export const homeSearchParamsCache = createSearchParamsCache(homeParsers, {
   urlKeys: homeUrlKeys,
 });
 
@@ -69,9 +69,12 @@ const projectUrlKeys = {
   gridLayout: "layout",
 } as const satisfies UrlKeys<typeof projectParsers>;
 
-export const loadProjectSearchParams = createLoader(projectParsers, {
-  urlKeys: projectUrlKeys,
-});
+export const projectSearchParamsCache = createSearchParamsCache(
+  projectParsers,
+  {
+    urlKeys: projectUrlKeys,
+  },
+);
 
 export const homeQueryStateOptions = {
   urlKeys: homeUrlKeys,

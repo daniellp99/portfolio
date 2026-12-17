@@ -1,10 +1,10 @@
-import { ViewTransition } from "react";
+import { Suspense, ViewTransition } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { SlideSuspense } from "@/components/SlideSuspense";
 
 import { CustomMDX } from "@/features/projects/components/mdx-remote";
-import { ImageGrid } from "@/features/projects/components/image-grid";
+import { ImageGridFromSearchParams } from "@/features/projects/components/image-grid";
 import PostHogProjectView from "@/features/projects/components/posthog-project-view";
 import { ProjectDetailCover } from "@/features/projects/components/project-cover";
 import { ProjectJsonLd } from "@/features/projects/components/project-json-ld";
@@ -172,13 +172,12 @@ export async function ProjectDetail({
           className={`${GRID_SECTION_CLASS_NAME} project-media-cv`}
           aria-label="Project images"
         >
-          <SlideSuspense fallback={<ProjectImageGridSkeleton />}>
-            <ImageGrid
-              slug={slug}
+          <Suspense fallback={<ProjectImageGridSkeleton />}>
+            <ImageGridFromSearchParams
               images={project.images}
               searchParams={searchParams}
             />
-          </SlideSuspense>
+          </Suspense>
         </section>
       </div>
     </>

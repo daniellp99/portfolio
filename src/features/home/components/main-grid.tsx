@@ -12,10 +12,7 @@ import {
   ContributionsCardSkeleton,
 } from "@/features/contributions/components/contributions-card";
 import { getGithubContributionsForMonth } from "@/features/contributions/contributions-queries";
-import {
-  resolveContributionsYearMonth,
-  type ContributionsYearMonth,
-} from "@/features/contributions/lib/contributions-month";
+import { resolveContributionsYearMonth } from "@/features/contributions/lib/contributions-month";
 import { GridContainer } from "@/features/home/components/grid-container";
 import { MapCard } from "@/features/home/components/map/MapCard";
 import { MapCardSkeleton } from "@/features/home/components/map/MapCardSkeleton";
@@ -30,26 +27,19 @@ import {
 import { getProjectSlugs } from "@/features/projects/projects-queries";
 import { MAIN_GRID_LAYOUT_MODE } from "@/lib/site/constants";
 import {
-  applyResizePolicyToLayouts,
-  generateLayouts,
   gridSectionInitialWidth,
   mainGridAllowedLayoutIds,
 } from "@/lib/site/grid";
-import {
-  loadHomeSearchParams,
-  type PageSearchParams,
-} from "@/lib/site/url-state";
+import { homeSearchParamsCache } from "@/lib/site/url-state";
 import { gridInitialWidthFromHeaders } from "@/lib/site/viewport-from-headers";
 
-async function ContributionsCardLoader({
-  contributionsMonth,
-}: {
-  contributionsMonth: ContributionsYearMonth | null;
-}) {
+async function ContributionsCardLoader() {
   await connection();
   const ownerData = getOwnerData();
   const login = ownerData.githubUser.trim();
-  const { year, month } = resolveContributionsYearMonth(contributionsMonth);
+  const { year, month } = resolveContributionsYearMonth(
+    homeSearchParamsCache.get("contributionsMonth"),
+  );
 
   const contributionsPromise = login
     ? getGithubContributionsForMonth(login, year, month)
@@ -64,19 +54,89 @@ async function ContributionsCardLoader({
   );
 }
 
-export async function MainGrid({
-  searchParams,
+function MainGridCards({
+  projectSlugs,
+  skeleton,
 }: {
-  searchParams: PageSearchParams;
+  projectSlugs: string[];
+  skeleton: boolean;
 }) {
-  const [headerList, projectSlugs, url] = await Promise.all([
+  const ownerData = getOwnerData();
+
+  return (
+    <>
+      <Card variant="item" key="me" data-card-role="about">
+        {skeleton ? <Skeleton className="size-full" /> : <AboutMe />}
+      </Card>
+      <Card variant="item" key="toggle-theme" data-card-role="chrome">
+        {skeleton ? (
+          <Skeleton className="size-full" />
+        ) : (
+          <Suspense
+            fallback={
+              <div className="flex size-full items-center justify-center">
+                <div className="cancelDrag">
+                  <Skeleton
+                    variant="pill"
+                    className="h-10 w-full max-w-[calc(--spacing(10)*2+4px)]"
+                  />
+                </div>
+              </div>
+            }
+          >
+            <ThemeToggle />
+          </Suspense>
+        )}
+      </Card>
+      <Card variant="item" key="skills" data-card-role="about">
+        {skeleton ? <Skeleton className="size-full" /> : <SkillsCard />}
+      </Card>
+      <Card variant="item" key="maps" data-card-role="about">
+        {skeleton ? (
+          <MapCardSkeleton />
+        ) : (
+          <Suspense fallback={<MapCardSkeleton />}>
+            <MapCard tooltip={ownerData.avatarMarkerTooltip} />
+          </Suspense>
+        )}
+      </Card>
+      <Card
+        variant="item"
+        key="contributions"
+        data-card-role="activity"
+        className="flex flex-col"
+      >
+        {skeleton ? (
+          <ContributionsCardSkeleton />
+        ) : (
+          <Suspense fallback={<ContributionsCardSkeleton />}>
+            <ContributionsCardLoader />
+          </Suspense>
+        )}
+      </Card>
+      {projectSlugs.map((projectSlug, index) => (
+        <Card variant="item" key={projectSlug} data-card-role="project">
+          {skeleton ? (
+            <ProjectCardSkeleton />
+          ) : (
+            <Suspense fallback={<ProjectCardSkeleton />}>
+              <ProjectCard projectSlug={projectSlug} priority={index === 0} />
+            </Suspense>
+          )}
+        </Card>
+      ))}
+    </>
+  );
+}
+
+export async function MainGrid() {
+  const [headerList, projectSlugs] = await Promise.all([
     headers(),
     getProjectSlugs(),
-    loadHomeSearchParams(searchParams),
   ]);
 
-  const ownerData = getOwnerData();
-  const { activeTab, gridLayout: layoutPreset, contributionsMonth } = url;
+  const activeTab = homeSearchParamsCache.get("activeTab");
+  const layoutPreset = homeSearchParamsCache.get("gridLayout");
   const layouts = getLayouts({
     mode: MAIN_GRID_LAYOUT_MODE,
     activeTab,
@@ -97,50 +157,7 @@ export async function MainGrid({
         projectSlugs,
       }}
     >
-      <Card variant="item" key="me" data-card-role="about">
-        <AboutMe />
-      </Card>
-      <Card variant="item" key="toggle-theme" data-card-role="chrome">
-        <Suspense
-          fallback={
-            <div className="flex size-full items-center justify-center">
-              <div className="cancelDrag">
-                <Skeleton
-                  variant="pill"
-                  className="h-10 w-full max-w-[calc(--spacing(10)*2+4px)]"
-                />
-              </div>
-            </div>
-          }
-        >
-          <ThemeToggle />
-        </Suspense>
-      </Card>
-      <Card variant="item" key="skills" data-card-role="about">
-        <SkillsCard />
-      </Card>
-      <Card variant="item" key="maps" data-card-role="about">
-        <Suspense fallback={<MapCardSkeleton />}>
-          <MapCard tooltip={ownerData.avatarMarkerTooltip} />
-        </Suspense>
-      </Card>
-      <Card
-        variant="item"
-        key="contributions"
-        data-card-role="activity"
-        className="flex flex-col"
-      >
-        <Suspense fallback={<ContributionsCardSkeleton />}>
-          <ContributionsCardLoader contributionsMonth={contributionsMonth} />
-        </Suspense>
-      </Card>
-      {projectSlugs.map((projectSlug, index) => (
-        <Card variant="item" key={projectSlug} data-card-role="project">
-          <Suspense fallback={<ProjectCardSkeleton />}>
-            <ProjectCard projectSlug={projectSlug} priority={index === 0} />
-          </Suspense>
-        </Card>
-      ))}
+      <MainGridCards projectSlugs={projectSlugs} skeleton={false} />
     </GridContainer>
   );
 }
@@ -149,10 +166,14 @@ const SKELETON_VIEWPORT_WIDTH = 1350;
 
 export async function MainGridSkeleton() {
   const projectSlugs = await getProjectSlugs();
-  const layouts = applyResizePolicyToLayouts(
-    generateLayouts("All", projectSlugs),
-    MAIN_GRID_LAYOUT_MODE,
-  );
+  const activeTab = homeSearchParamsCache.get("activeTab");
+  const layoutPreset = homeSearchParamsCache.get("gridLayout");
+  const layouts = getLayouts({
+    mode: MAIN_GRID_LAYOUT_MODE,
+    activeTab,
+    projectSlugs,
+    layoutPreset,
+  });
   const allowedLayoutIds = mainGridAllowedLayoutIds(projectSlugs);
 
   return (
@@ -164,35 +185,11 @@ export async function MainGridSkeleton() {
       persistOptions={{
         mode: MAIN_GRID_LAYOUT_MODE,
         itemIds: allowedLayoutIds,
-        activeTab: "All",
+        activeTab,
         projectSlugs,
       }}
     >
-      <Card variant="item" key="me" data-card-role="about">
-        <Skeleton className="size-full" />
-      </Card>
-      <Card variant="item" key="toggle-theme" data-card-role="chrome">
-        <Skeleton className="size-full" />
-      </Card>
-      <Card variant="item" key="skills" data-card-role="about">
-        <Skeleton className="size-full" />
-      </Card>
-      <Card variant="item" key="maps" data-card-role="about">
-        <MapCardSkeleton />
-      </Card>
-      <Card
-        variant="item"
-        key="contributions"
-        data-card-role="activity"
-        className="flex flex-col"
-      >
-        <ContributionsCardSkeleton />
-      </Card>
-      {projectSlugs.map((projectSlug) => (
-        <Card variant="item" key={projectSlug} data-card-role="project">
-          <ProjectCardSkeleton />
-        </Card>
-      ))}
+      <MainGridCards projectSlugs={projectSlugs} skeleton />
     </GridContainer>
   );
 }
