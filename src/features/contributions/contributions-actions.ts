@@ -69,14 +69,25 @@ export async function changeContributionsMonthFormAction(
     );
   }
 
+  const year = Number(formData.get("year"));
+  const month = Number(formData.get("month"));
+  const journeyStartAt = getOwnerData().journeyStartAt;
+  const baseState =
+    Number.isInteger(year) &&
+    Number.isInteger(month) &&
+    month >= 1 &&
+    month <= 12
+      ? buildContributionsMonthFormState(journeyStartAt, year, month)
+      : prevState;
+
   const nextState = stepContributionsMonthFormState(
-    prevState,
+    baseState,
     intent.data,
-    getOwnerData().journeyStartAt,
+    journeyStartAt,
   );
   if (!nextState) {
     return contributionsMonthFormError(
-      prevState,
+      baseState,
       "That month is outside the available range.",
     );
   }

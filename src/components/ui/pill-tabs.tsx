@@ -5,6 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import {
   createContext,
   use,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
 } from "react";
@@ -107,13 +108,6 @@ function syncIndicator(
   indicator.style.height = `${active.clientHeight}px`;
 }
 
-function setIndicatorTransitionEnabled(
-  indicator: HTMLElement,
-  enabled: boolean,
-) {
-  indicator.style.transition = enabled ? "" : "none";
-}
-
 function PillTabsList({
   size = "default",
   className,
@@ -123,46 +117,37 @@ function PillTabsList({
   const { activeValue } = usePillTabsContext();
   const listRef = useRef<HTMLDivElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
-  const activeValueRef = useRef(activeValue);
 
-  useLayoutEffect(() => {
-    activeValueRef.current = activeValue;
-  }, [activeValue]);
-
-  useLayoutEffect(() => {
+  const updateIndicator = useEffectEvent(() => {
     const list = listRef.current;
     const indicator = indicatorRef.current;
     if (!list || !indicator) return;
+    syncIndicator(list, indicator, activeValue);
+  });
 
-    let cancelled = false;
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
 
-    const update = () => {
-      if (cancelled) return;
-      const value = activeValueRef.current;
-      const activeVt = document.activeViewTransition;
-      if (!activeVt) {
-        setIndicatorTransitionEnabled(indicator, true);
-        syncIndicator(list, indicator, value);
-        return;
-      }
+    updateIndicator();
 
-      setIndicatorTransitionEnabled(indicator, false);
-      syncIndicator(list, indicator, value);
-      void activeVt.finished.finally(() => {
-        if (cancelled || !indicator.isConnected) return;
-        setIndicatorTransitionEnabled(indicator, true);
-        syncIndicator(list, indicator, activeValueRef.current);
-      });
-    };
-
-    update();
-
-    const observer = new ResizeObserver(update);
+    const observer = new ResizeObserver(() => {
+      updateIndicator();
+    });
     observer.observe(list);
     const valueNodes = list.querySelectorAll("[data-value]");
     for (let i = 0; i < valueNodes.length; i++) {
       observer.observe(valueNodes[i]!);
     }
+
+    const activeVt = document.activeViewTransition;
+    let cancelled = false;
+    if (activeVt) {
+      void activeVt.finished.finally(() => {
+        if (!cancelled) updateIndicator();
+      });
+    }
+
     return () => {
       cancelled = true;
       observer.disconnect();
@@ -180,7 +165,7 @@ function PillTabsList({
           ref={indicatorRef}
           aria-hidden="true"
           hidden
-          className="pill-tabs-indicator pointer-events-none absolute top-0 left-0 z-0 rounded-4xl bg-foreground transition-[transform,width,height] [transition-duration:var(--duration-spring)] [transition-timing-function:var(--ease-spring)] motion-reduce:transition-none! [view-transition-name:none]"
+          className="pill-tabs-indicator pointer-events-none absolute top-0 left-0 z-0 rounded-4xl bg-foreground transition-[transform,width,height] [transition-duration:var(--duration-spring)] [transition-timing-function:var(--ease-spring)] motion-reduce:transition-none!"
         />
         {children}
       </TabsList>

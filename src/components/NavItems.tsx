@@ -1,12 +1,7 @@
 "use client";
 
 import { useQueryStates } from "nuqs";
-import {
-  useActionState,
-  useOptimistic,
-  useTransition,
-  type FormEvent,
-} from "react";
+import { useActionState, useTransition, type FormEvent } from "react";
 
 import { FieldError } from "@/components/ui/field";
 import { PillTabs } from "@/components/ui/pill-tabs-group";
@@ -17,6 +12,7 @@ import {
   type MainGridTabFormState,
 } from "@/features/home/home-actions";
 import { capture } from "@/lib/analytics";
+import { formDataFromSubmit } from "@/lib/form/submit-data";
 import { MAIN_GRID_TABPANEL_ID } from "@/lib/site/constants";
 import { tabs, tabsTypeSchema, type TabsType } from "@/lib/site/tabs";
 import { homeParsers, homeQueryStateOptions } from "@/lib/site/url-state";
@@ -27,14 +23,6 @@ function mainGridTabId(tabId: TabsType) {
 
 function mainGridTabLabelId(tabId: TabsType) {
   return `${mainGridTabId(tabId)}-label`;
-}
-
-function formDataFromSubmit(event: FormEvent<HTMLFormElement>) {
-  const submitter = (event.nativeEvent as SubmitEvent).submitter;
-  return new FormData(
-    event.currentTarget,
-    submitter instanceof HTMLElement ? submitter : null,
-  );
 }
 
 export default function NavItemsClient() {
@@ -55,10 +43,6 @@ export default function NavItemsClient() {
     switchMainGridTabFormAction,
     urlState,
   );
-  const [optimisticState, setOptimisticState] = useOptimistic(
-    state.status === "error" ? state : urlState,
-    (_current, next: MainGridTabFormState) => next,
-  );
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,7 +51,6 @@ export default function NavItemsClient() {
     startTransition(() => {
       if (parsed.success) {
         capture("grid_tab_switched", { tab: parsed.data });
-        setOptimisticState({ status: "ok", activeTab: parsed.data });
         void setHomeState({
           activeTab: parsed.data,
           gridLayout: null,
@@ -77,23 +60,19 @@ export default function NavItemsClient() {
     });
   }
 
-  const error =
-    state.status === "error"
-      ? state.error
-      : optimisticState.status === "error"
-        ? optimisticState.error
-        : null;
+  const activeTab = homeState.activeTab;
+  const error = state.status === "error" ? state.error : null;
 
   return (
     <form
       action={switchMainGridTabDocumentAction}
       onSubmit={handleSubmit}
       aria-label="Switch main grid view"
-      data-active-tab={optimisticState.activeTab}
+      data-active-tab={activeTab}
       aria-busy={isPending || undefined}
       data-pending={isPending || undefined}
     >
-      <PillTabs.Root value={optimisticState.activeTab}>
+      <PillTabs.Root value={activeTab}>
         <PillTabs.List size="default" aria-label="Main grid views">
           {tabs.map((tabId) => (
             <PillTabs.Item

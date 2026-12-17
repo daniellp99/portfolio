@@ -7,7 +7,6 @@ import { useQueryStates } from "nuqs";
 import {
   addTransitionType,
   useActionState,
-  useOptimistic,
   useTransition,
   type FormEvent,
 } from "react";
@@ -15,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { capture } from "@/lib/analytics";
+import { formDataFromSubmit } from "@/lib/form/submit-data";
 
 import {
   changeContributionsMonthDocumentAction,
@@ -22,20 +22,13 @@ import {
 } from "@/features/contributions/contributions-actions";
 import { getMonthStartInZone } from "@/features/contributions/lib/calendar-projection";
 import {
+  buildContributionsMonthFormState,
   getCurrentContributionsYearMonth,
   stepContributionsMonthFormState,
   type ContributionsMonthFormState,
 } from "@/features/contributions/lib/contributions-month";
 import { CONTRIBUTIONS_TZ } from "@/lib/site/constants";
 import { homeParsers, homeQueryStateOptions } from "@/lib/site/url-state";
-
-function formDataFromSubmit(event: FormEvent<HTMLFormElement>) {
-  const submitter = (event.nativeEvent as SubmitEvent).submitter;
-  return new FormData(
-    event.currentTarget,
-    submitter instanceof HTMLElement ? submitter : null,
-  );
-}
 
 export function ContributionsMonthCalendar({
   initialState,
@@ -46,7 +39,7 @@ export function ContributionsMonthCalendar({
 }) {
   const router = useRouter();
   const [, startTransition] = useTransition();
-  const [, setHomeState] = useQueryStates(homeParsers, {
+  const [homeState, setHomeState] = useQueryStates(homeParsers, {
     ...homeQueryStateOptions,
     history: "push",
     shallow: true,
@@ -57,9 +50,13 @@ export function ContributionsMonthCalendar({
     changeContributionsMonthFormAction,
     initialState,
   );
-  const [optimisticState, setOptimisticState] = useOptimistic(
-    state,
-    (_current, next: ContributionsMonthFormState) => next,
+
+  const selected =
+    homeState.contributionsMonth ?? getCurrentContributionsYearMonth();
+  const display = buildContributionsMonthFormState(
+    journeyStartAt,
+    selected.year,
+    selected.month,
   );
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -69,7 +66,7 @@ export function ContributionsMonthCalendar({
     startTransition(() => {
       if (intent === "prev" || intent === "next") {
         const next = stepContributionsMonthFormState(
-          optimisticState,
+          display,
           intent,
           journeyStartAt,
         );
@@ -80,7 +77,6 @@ export function ContributionsMonthCalendar({
             direction: intent,
           });
           addTransitionType(intent === "next" ? "nav-forward" : "nav-back");
-          setOptimisticState(next);
           const current = getCurrentContributionsYearMonth();
           const isCurrent =
             next.year === current.year && next.month === current.month;
@@ -97,9 +93,8 @@ export function ContributionsMonthCalendar({
     });
   }
 
-  const { year, month, caption, canGoPrev, canGoNext } = optimisticState;
-  const error =
-    optimisticState.status === "error" ? optimisticState.error : null;
+  const { year, month, caption, canGoPrev, canGoNext } = display;
+  const error = state.status === "error" ? state.error : null;
   const monthStart = getMonthStartInZone(year, month, CONTRIBUTIONS_TZ);
   const monthShort = formatInTimeZone(monthStart, CONTRIBUTIONS_TZ, "MMM");
   const yearLabel = formatInTimeZone(monthStart, CONTRIBUTIONS_TZ, "yyyy");
