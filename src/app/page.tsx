@@ -37,9 +37,19 @@ async function HomeGridFromSearchParams({
 
   return (
     <Suspense
-      fallback={<MainGridSkeleton ssrInitialWidth={ssrInitialWidth} />}
+      fallback={
+        <ViewTransition
+          enter="slide-up"
+          exit="fade-out"
+          default="none"
+        >
+          <MainGridSkeleton ssrInitialWidth={ssrInitialWidth} />
+        </ViewTransition>
+      }
     >
-      <MainGrid ssrInitialWidth={ssrInitialWidth} />
+      <ViewTransition enter="fade-in" default="none">
+        <MainGrid ssrInitialWidth={ssrInitialWidth} />
+      </ViewTransition>
     </Suspense>
   );
 }
@@ -54,11 +64,7 @@ async function HomeGrid({
 
   return (
     <Suspense
-      fallback={
-        <ViewTransition enter="slide-up" default="none">
-          <MainGridBootSkeleton ssrInitialWidth={ssrInitialWidth} />
-        </ViewTransition>
-      }
+      fallback={<MainGridBootSkeleton ssrInitialWidth={ssrInitialWidth} />}
     >
       <HomeGridFromSearchParams
         searchParams={searchParams}

@@ -1,10 +1,5 @@
 import { connection } from "next/server";
-import {
-  Suspense,
-  ViewTransition,
-  type ComponentProps,
-  type ReactNode,
-} from "react";
+import { Suspense } from "react";
 
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -33,7 +28,6 @@ import { MAIN_GRID_LAYOUT_MODE } from "@/lib/site/constants";
 import { mainGridAllowedLayoutIds } from "@/lib/site/grid";
 import type { TabsType } from "@/lib/site/tabs";
 import { homeSearchParamsCache } from "@/lib/site/url-state";
-import { cn } from "@/lib/utils";
 
 async function ContributionsCardLoader() {
   await connection();
@@ -56,45 +50,6 @@ async function ContributionsCardLoader() {
   );
 }
 
-function MainGridMorphCard({
-  id,
-  cardRole,
-  children,
-  className,
-  style,
-  ...itemProps
-}: {
-  id: string;
-  cardRole: "about" | "chrome" | "activity" | "project";
-  children: ReactNode;
-} & Omit<ComponentProps<"div">, "children">) {
-  return (
-    <div
-      className={cn("size-full min-h-0 min-w-0", className)}
-      style={style}
-      {...itemProps}
-    >
-      <ViewTransition
-        name={`main-grid-card-${id}`}
-        share="grid-card-morph"
-        default="none"
-      >
-        <Card
-          variant="item"
-          data-card-role={cardRole}
-          className={
-            cardRole === "activity"
-              ? "flex size-full min-h-0 min-w-0 flex-col"
-              : "size-full min-h-0 min-w-0"
-          }
-        >
-          {children}
-        </Card>
-      </ViewTransition>
-    </div>
-  );
-}
-
 function MainGridCards({
   projectSlugs,
   skeleton,
@@ -106,10 +61,10 @@ function MainGridCards({
 
   return (
     <>
-      <MainGridMorphCard key="me" id="me" cardRole="about">
+      <Card key="me" variant="item" data-card-role="about">
         {skeleton ? <Skeleton className="size-full" /> : <AboutMe />}
-      </MainGridMorphCard>
-      <MainGridMorphCard key="toggle-theme" id="toggle-theme" cardRole="chrome">
+      </Card>
+      <Card key="toggle-theme" variant="item" data-card-role="chrome">
         {skeleton ? (
           <Skeleton className="size-full" />
         ) : (
@@ -128,11 +83,11 @@ function MainGridCards({
             <ThemeToggle />
           </Suspense>
         )}
-      </MainGridMorphCard>
-      <MainGridMorphCard key="skills" id="skills" cardRole="about">
+      </Card>
+      <Card key="skills" variant="item" data-card-role="about">
         {skeleton ? <Skeleton className="size-full" /> : <SkillsCard />}
-      </MainGridMorphCard>
-      <MainGridMorphCard key="maps" id="maps" cardRole="about">
+      </Card>
+      <Card key="maps" variant="item" data-card-role="about">
         {skeleton ? (
           <MapCardSkeleton />
         ) : (
@@ -140,11 +95,12 @@ function MainGridCards({
             <MapCard tooltip={ownerData.avatarMarkerTooltip} />
           </Suspense>
         )}
-      </MainGridMorphCard>
-      <MainGridMorphCard
+      </Card>
+      <Card
         key="contributions"
-        id="contributions"
-        cardRole="activity"
+        variant="item"
+        data-card-role="activity"
+        className="flex flex-col"
       >
         {skeleton ? (
           <ContributionsCardSkeleton />
@@ -153,13 +109,9 @@ function MainGridCards({
             <ContributionsCardLoader />
           </Suspense>
         )}
-      </MainGridMorphCard>
+      </Card>
       {projectSlugs.map((projectSlug, index) => (
-        <MainGridMorphCard
-          key={projectSlug}
-          id={projectSlug}
-          cardRole="project"
-        >
+        <Card key={projectSlug} variant="item" data-card-role="project">
           {skeleton ? (
             <ProjectCardSkeleton />
           ) : (
@@ -167,7 +119,7 @@ function MainGridCards({
               <ProjectCard projectSlug={projectSlug} priority={index === 0} />
             </Suspense>
           )}
-        </MainGridMorphCard>
+        </Card>
       ))}
     </>
   );
