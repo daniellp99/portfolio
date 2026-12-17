@@ -537,12 +537,24 @@ pre code {
   animation-duration: var(--duration-move);
   border-radius: calc(var(--radius-4xl) - (--spacing(1)));
   overflow: clip;
+  background-color: var(--card);
 }
 
-::view-transition-old(.grid-card-morph),
+::view-transition-image-pair(.grid-card-morph) {
+  animation: none;
+}
+
+::view-transition-old(.grid-card-morph) {
+  display: none;
+}
+
 ::view-transition-new(.grid-card-morph) {
+  animation: none;
   border-radius: calc(var(--radius-4xl) - (--spacing(1)));
   overflow: clip;
+  height: 100%;
+  width: 100%;
+  object-fit: fill;
 }
 
 /* Cover morph: contain so square covers aren't cropped while the group resizes */

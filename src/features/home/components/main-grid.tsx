@@ -1,6 +1,11 @@
 import { headers } from "next/headers";
 import { connection } from "next/server";
-import { Suspense, ViewTransition, type ReactNode } from "react";
+import {
+  Suspense,
+  ViewTransition,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -33,6 +38,7 @@ import {
 import type { TabsType } from "@/lib/site/tabs";
 import { homeSearchParamsCache } from "@/lib/site/url-state";
 import { gridInitialWidthFromHeaders } from "@/lib/site/viewport-from-headers";
+import { cn } from "@/lib/utils";
 
 async function ContributionsCardLoader() {
   await connection();
@@ -55,21 +61,42 @@ async function ContributionsCardLoader() {
   );
 }
 
-function MainGridCardTransition({
+function MainGridMorphCard({
   id,
+  cardRole,
   children,
+  className,
+  style,
+  ...itemProps
 }: {
   id: string;
+  cardRole: "about" | "chrome" | "activity" | "project";
   children: ReactNode;
-}) {
+} & Omit<ComponentProps<"div">, "children">) {
   return (
-    <ViewTransition
-      name={`main-grid-card-${id}`}
-      share="grid-card-morph"
-      default="none"
+    <div
+      className={cn("size-full min-h-0 min-w-0", className)}
+      style={style}
+      {...itemProps}
     >
-      <div className="size-full min-h-0 min-w-0">{children}</div>
-    </ViewTransition>
+      <ViewTransition
+        name={`main-grid-card-${id}`}
+        share="grid-card-morph"
+        default="none"
+      >
+        <Card
+          variant="item"
+          data-card-role={cardRole}
+          className={
+            cardRole === "activity"
+              ? "flex size-full min-h-0 min-w-0 flex-col"
+              : "size-full min-h-0 min-w-0"
+          }
+        >
+          {children}
+        </Card>
+      </ViewTransition>
+    </div>
   );
 }
 
@@ -84,77 +111,68 @@ function MainGridCards({
 
   return (
     <>
-      <Card key="me" variant="item" data-card-role="about">
-        <MainGridCardTransition id="me">
-          {skeleton ? <Skeleton className="size-full" /> : <AboutMe />}
-        </MainGridCardTransition>
-      </Card>
-      <Card key="toggle-theme" variant="item" data-card-role="chrome">
-        <MainGridCardTransition id="toggle-theme">
-          {skeleton ? (
-            <Skeleton className="size-full" />
-          ) : (
-            <Suspense
-              fallback={
-                <div className="flex size-full items-center justify-center">
-                  <div className="cancelDrag">
-                    <Skeleton
-                      variant="pill"
-                      className="h-10 w-full max-w-[calc(--spacing(10)*2+4px)]"
-                    />
-                  </div>
+      <MainGridMorphCard key="me" id="me" cardRole="about">
+        {skeleton ? <Skeleton className="size-full" /> : <AboutMe />}
+      </MainGridMorphCard>
+      <MainGridMorphCard key="toggle-theme" id="toggle-theme" cardRole="chrome">
+        {skeleton ? (
+          <Skeleton className="size-full" />
+        ) : (
+          <Suspense
+            fallback={
+              <div className="flex size-full items-center justify-center">
+                <div className="cancelDrag">
+                  <Skeleton
+                    variant="pill"
+                    className="h-10 w-full max-w-[calc(--spacing(10)*2+4px)]"
+                  />
                 </div>
-              }
-            >
-              <ThemeToggle />
-            </Suspense>
-          )}
-        </MainGridCardTransition>
-      </Card>
-      <Card key="skills" variant="item" data-card-role="about">
-        <MainGridCardTransition id="skills">
-          {skeleton ? <Skeleton className="size-full" /> : <SkillsCard />}
-        </MainGridCardTransition>
-      </Card>
-      <Card key="maps" variant="item" data-card-role="about">
-        <MainGridCardTransition id="maps">
-          {skeleton ? (
-            <MapCardSkeleton />
-          ) : (
-            <Suspense fallback={<MapCardSkeleton />}>
-              <MapCard tooltip={ownerData.avatarMarkerTooltip} />
-            </Suspense>
-          )}
-        </MainGridCardTransition>
-      </Card>
-      <Card
+              </div>
+            }
+          >
+            <ThemeToggle />
+          </Suspense>
+        )}
+      </MainGridMorphCard>
+      <MainGridMorphCard key="skills" id="skills" cardRole="about">
+        {skeleton ? <Skeleton className="size-full" /> : <SkillsCard />}
+      </MainGridMorphCard>
+      <MainGridMorphCard key="maps" id="maps" cardRole="about">
+        {skeleton ? (
+          <MapCardSkeleton />
+        ) : (
+          <Suspense fallback={<MapCardSkeleton />}>
+            <MapCard tooltip={ownerData.avatarMarkerTooltip} />
+          </Suspense>
+        )}
+      </MainGridMorphCard>
+      <MainGridMorphCard
         key="contributions"
-        variant="item"
-        data-card-role="activity"
-        className="flex flex-col"
+        id="contributions"
+        cardRole="activity"
       >
-        <MainGridCardTransition id="contributions">
+        {skeleton ? (
+          <ContributionsCardSkeleton />
+        ) : (
+          <Suspense fallback={<ContributionsCardSkeleton />}>
+            <ContributionsCardLoader />
+          </Suspense>
+        )}
+      </MainGridMorphCard>
+      {projectSlugs.map((projectSlug, index) => (
+        <MainGridMorphCard
+          key={projectSlug}
+          id={projectSlug}
+          cardRole="project"
+        >
           {skeleton ? (
-            <ContributionsCardSkeleton />
+            <ProjectCardSkeleton />
           ) : (
-            <Suspense fallback={<ContributionsCardSkeleton />}>
-              <ContributionsCardLoader />
+            <Suspense fallback={<ProjectCardSkeleton />}>
+              <ProjectCard projectSlug={projectSlug} priority={index === 0} />
             </Suspense>
           )}
-        </MainGridCardTransition>
-      </Card>
-      {projectSlugs.map((projectSlug, index) => (
-        <Card key={projectSlug} variant="item" data-card-role="project">
-          <MainGridCardTransition id={projectSlug}>
-            {skeleton ? (
-              <ProjectCardSkeleton />
-            ) : (
-              <Suspense fallback={<ProjectCardSkeleton />}>
-                <ProjectCard projectSlug={projectSlug} priority={index === 0} />
-              </Suspense>
-            )}
-          </MainGridCardTransition>
-        </Card>
+        </MainGridMorphCard>
       ))}
     </>
   );
