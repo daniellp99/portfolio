@@ -4,7 +4,6 @@ import { formatInTimeZone } from "date-fns-tz";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import {
   addTransitionType,
-  startTransition,
   useActionState,
   useOptimistic,
 } from "react";
@@ -37,28 +36,29 @@ export function ContributionsMonthCalendar({
     (_current, next: ContributionsMonthFormState) => next,
   );
 
-  function previewIntent(intent: "prev" | "next") {
-    const next = stepContributionsMonthFormState(
-      optimisticState,
-      intent,
-      journeyStartAt,
-    );
-    if (!next) return;
-
-    capture("contributions_month_changed", {
-      year: next.year,
-      month: next.month,
-      direction: intent,
-    });
-
-    startTransition(() => {
-      addTransitionType(intent === "next" ? "nav-forward" : "nav-back");
-      setOptimisticState({
-        ...next,
-        canGoPrev: optimisticState.canGoPrev,
-        canGoNext: optimisticState.canGoNext,
-      });
-    });
+  function submitAction(formData: FormData) {
+    const intent = formData.get("intent");
+    if (intent === "prev" || intent === "next") {
+      const next = stepContributionsMonthFormState(
+        optimisticState,
+        intent,
+        journeyStartAt,
+      );
+      if (next) {
+        capture("contributions_month_changed", {
+          year: next.year,
+          month: next.month,
+          direction: intent,
+        });
+        addTransitionType(intent === "next" ? "nav-forward" : "nav-back");
+        setOptimisticState({
+          ...next,
+          canGoPrev: optimisticState.canGoPrev,
+          canGoNext: optimisticState.canGoNext,
+        });
+      }
+    }
+    formAction(formData);
   }
 
   const { year, month, caption, canGoPrev, canGoNext } = optimisticState;
@@ -71,7 +71,7 @@ export function ContributionsMonthCalendar({
 
   return (
     <form
-      action={formAction}
+      action={submitAction}
       aria-label="Change contributions month"
       aria-busy={isPending || undefined}
       data-pending={isPending || undefined}
@@ -85,7 +85,6 @@ export function ContributionsMonthCalendar({
         size="icon"
         disabled={!canGoPrev}
         aria-label="Go to the previous month"
-        onClick={() => previewIntent("prev")}
       >
         <ChevronLeftIcon className="size-5" aria-hidden="true" />
       </Button>
@@ -117,7 +116,6 @@ export function ContributionsMonthCalendar({
         size="icon"
         disabled={!canGoNext}
         aria-label="Go to the next month"
-        onClick={() => previewIntent("next")}
       >
         <ChevronRightIcon className="size-5" aria-hidden="true" />
       </Button>

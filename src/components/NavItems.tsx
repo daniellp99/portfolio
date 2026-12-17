@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { startTransition, useActionState, useOptimistic } from "react";
+import { useActionState, useOptimistic } from "react";
 
 import { FieldError } from "@/components/ui/field";
 import { PillTabs } from "@/components/ui/pill-tabs-group";
@@ -44,15 +44,13 @@ export default function NavItemsClient() {
     (_current, next: MainGridTabFormState) => next,
   );
 
-  function handleValueChange(value: string) {
-    const parsed = tabsTypeSchema.safeParse(value);
-    if (!parsed.success) return;
-    if (parsed.data === optimisticState.activeTab) return;
-
-    capture("grid_tab_switched", { tab: parsed.data });
-    startTransition(() => {
+  function submitAction(formData: FormData) {
+    const parsed = tabsTypeSchema.safeParse(formData.get("tab"));
+    if (parsed.success) {
+      capture("grid_tab_switched", { tab: parsed.data });
       setOptimisticState({ status: "ok", activeTab: parsed.data });
-    });
+    }
+    formAction(formData);
   }
 
   const error =
@@ -64,16 +62,13 @@ export default function NavItemsClient() {
 
   return (
     <form
-      action={formAction}
+      action={submitAction}
       aria-label="Switch main grid view"
       data-active-tab={optimisticState.activeTab}
       aria-busy={isPending || undefined}
       data-pending={isPending || undefined}
     >
-      <PillTabs.Root
-        value={optimisticState.activeTab}
-        onValueChange={handleValueChange}
-      >
+      <PillTabs.Root value={optimisticState.activeTab}>
         <PillTabs.List size="default" aria-label="Main grid views">
           {tabs.map((tabId) => (
             <PillTabs.Item
