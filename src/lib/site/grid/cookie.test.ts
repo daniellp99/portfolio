@@ -1,17 +1,15 @@
 import { describe, expect, it } from "bun:test";
 import type { ResponsiveLayouts } from "react-grid-layout";
 
-import { MAIN_LAYOUTS_KEY } from "@/lib/site/constants";
+import { MAIN_GRID_LAYOUT_MODE } from "@/lib/site/constants";
 
 import {
   collapseAliasBreakpointsToLogical,
   compactForCookie,
-  cookieValueWithinLimit,
   expandFromCookie,
-  normalizeLayoutsFromCookie,
+  normalizeLayouts,
   syncLayoutsForPersistence,
 } from "./cookie";
-import { generateImageLayouts } from "./defaults";
 import { applyResizePolicyToLayouts } from "./resize-policy";
 
 const sampleItem = {
@@ -50,7 +48,7 @@ describe("compactForCookie / expandFromCookie", () => {
     expect(expanded?.md?.[0]).not.toBe(expanded?.lg?.[0]);
   });
 
-  it("rejects legacy 5-breakpoint cookies (breaking change)", () => {
+  it("rejects legacy 5-breakpoint payloads", () => {
     const legacy = JSON.stringify({
       lg: [sampleItem],
       md: [sampleItem],
@@ -98,7 +96,7 @@ describe("compactForCookie / expandFromCookie", () => {
     ]);
   });
 
-  it("persists md drag into lg cookie after syncLayoutsForPersistence", () => {
+  it("persists md drag into lg after syncLayoutsForPersistence", () => {
     const layouts: ResponsiveLayouts = {
       lg: [{ i: "me", x: 0, y: 0, w: 1, h: 1 }],
       md: [{ i: "me", x: 0, y: 0, w: 1, h: 1 }],
@@ -113,7 +111,7 @@ describe("compactForCookie / expandFromCookie", () => {
     expect(JSON.parse(encoded).lg[0].y).toBe(2);
   });
 
-  it("persists xxs drag into xs cookie after syncLayoutsForPersistence", () => {
+  it("persists xxs drag into xs after syncLayoutsForPersistence", () => {
     const layouts: ResponsiveLayouts = {
       lg: [{ i: "me", x: 0, y: 0, w: 1, h: 1 }],
       md: [{ i: "me", x: 0, y: 0, w: 1, h: 1 }],
@@ -144,21 +142,6 @@ describe("compactForCookie / expandFromCookie", () => {
     expect(collapsed.lg?.[0]?.x).toBe(3);
   });
 
-  it("keeps 15 image layouts under 4KB with long src paths", () => {
-    const images = Array.from({ length: 15 }, (_, i) => ({
-      alt: `image-${i}`,
-      src: "/_next/image?url=" + "x".repeat(80) + i,
-      width: 1,
-      height: 1,
-    }));
-    const layouts = generateImageLayouts(images);
-    const imageSrcs = images.map((image) => image.src);
-    const encoded = compactForCookie(layouts, { imageSrcs });
-    const key = "portfolio-image-layouts__sample_hash";
-    expect(cookieValueWithinLimit(key, encoded)).toBe(true);
-    expect(key.length + encoded.length).toBeLessThanOrEqual(4096);
-  });
-
   it("encodes geometry only after resize policy is applied", () => {
     const layouts = applyResizePolicyToLayouts(
       {
@@ -167,7 +150,7 @@ describe("compactForCookie / expandFromCookie", () => {
           { i: "toggle-theme", x: 3, y: 4, w: 1, h: 1 },
         ],
       },
-      MAIN_LAYOUTS_KEY,
+      MAIN_GRID_LAYOUT_MODE,
     );
     const encoded = compactForCookie(layouts);
     const parsed = JSON.parse(encoded) as Record<
@@ -184,15 +167,7 @@ describe("compactForCookie / expandFromCookie", () => {
   });
 });
 
-describe("cookieValueWithinLimit", () => {
-  it("returns false when name plus value exceeds 4096", () => {
-    const key = "portfolio-main-layouts";
-    const value = "x".repeat(4096 - key.length + 1);
-    expect(cookieValueWithinLimit(key, value)).toBe(false);
-  });
-});
-
-describe("normalizeLayoutsFromCookie", () => {
+describe("normalizeLayouts", () => {
   it("fills missing canonical keys from defaults", () => {
     const defaults: ResponsiveLayouts = {
       lg: [{ i: "d-lg", x: 0, y: 0, w: 1, h: 1 }],
@@ -205,7 +180,7 @@ describe("normalizeLayoutsFromCookie", () => {
       sm: [{ i: "user-sm", x: 2, y: 2, w: 1, h: 1 }],
       extra: [{ i: "x", x: 0, y: 0, w: 1, h: 1 }],
     };
-    const out = normalizeLayoutsFromCookie(decoded, defaults);
+    const out = normalizeLayouts(decoded, defaults);
     expect(out.extra).toBeUndefined();
     expect(out.sm?.[0]?.i).toBe("user-sm");
     expect(out.lg?.[0]?.i).toBe("d-lg");
@@ -221,7 +196,7 @@ describe("normalizeLayoutsFromCookie", () => {
       lg: [{ i: "user-lg", x: 1, y: 1, w: 1, h: 1 }],
       md: [{ i: "user-lg", x: 1, y: 1, w: 1, h: 1 }],
     };
-    const out = normalizeLayoutsFromCookie(expanded, defaults);
+    const out = normalizeLayouts(expanded, defaults);
     expect(out.lg).toBe(expanded.lg);
     expect(out.md).toBe(expanded.md);
     expect(out.lg?.[0]?.i).toBe("user-lg");

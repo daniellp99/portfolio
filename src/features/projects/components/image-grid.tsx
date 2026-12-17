@@ -1,4 +1,4 @@
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import { navigation } from "next/cache";
 import Image from "next/image";
 
@@ -8,39 +8,37 @@ import { GridContainer } from "@/features/home/components/grid-container";
 import { getLayouts } from "@/features/home/home-queries";
 import { imageSrcsFromImages } from "@/lib/site/grid";
 import type { Images } from "@/lib/content/display";
-import {
-  IMAGE_LAYOUTS_KEY,
-  imageLayoutsKeyForSlug,
-} from "@/lib/site/constants";
+import { IMAGE_GRID_LAYOUT_MODE } from "@/lib/site/constants";
 import { imageGridCardSizes } from "@/lib/site/image-sizes";
+import { projectSearchParamsCache } from "@/lib/site/url-state";
 import { gridInitialWidthFromHeaders } from "@/lib/site/viewport-from-headers";
 
 export async function ImageGrid({
-  slug,
   images,
 }: {
   slug: string | undefined;
   images: Images;
 }) {
   await navigation();
-  const [headerList, cookieStore] = await Promise.all([headers(), cookies()]);
+  const headerList = await headers();
+  const layoutPreset = projectSearchParamsCache.get("gridLayout");
+  const imageSrcs = imageSrcsFromImages(images);
 
-  const layouts = getLayouts(
-    {
-      layoutKey: IMAGE_LAYOUTS_KEY,
-      projectSlug: slug,
-      images,
-    },
-    cookieStore,
-  );
-  const layoutKey = imageLayoutsKeyForSlug(slug, images);
+  const layouts = getLayouts({
+    mode: IMAGE_GRID_LAYOUT_MODE,
+    images,
+    layoutPreset,
+  });
 
   return (
     <GridContainer
       layouts={layouts}
-      layoutKey={layoutKey}
+      mode={IMAGE_GRID_LAYOUT_MODE}
       ssrInitialWidth={gridInitialWidthFromHeaders(headerList)}
-      imageSrcs={imageSrcsFromImages(images)}
+      persistOptions={{
+        mode: IMAGE_GRID_LAYOUT_MODE,
+        itemIds: imageSrcs,
+      }}
     >
       {images.map((image) => (
         <Card

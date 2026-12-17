@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const contributionsMonthCookieValueSchema = z
+const contributionsMonthValueSchemaInner = z
   .string()
   .regex(/^(\d{2})-(\d{4})$/, "Expected MM-YYYY")
   .transform((value) => {
@@ -14,11 +14,11 @@ const contributionsMonthCookieValueSchema = z
     }),
   );
 
-export const contributionsMonthCookieSchema =
-  contributionsMonthCookieValueSchema;
+export const contributionsMonthValueSchema =
+  contributionsMonthValueSchemaInner;
 
 export type ContributionsYearMonth = z.infer<
-  typeof contributionsMonthCookieSchema
+  typeof contributionsMonthValueSchema
 >;
 
 export const contributionsMonthIntentSchema = z.enum(["prev", "next"]);

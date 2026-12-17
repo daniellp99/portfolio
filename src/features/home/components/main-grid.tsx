@@ -1,4 +1,4 @@
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -12,7 +12,7 @@ import {
   ContributionsCardSkeleton,
 } from "@/features/contributions/components/contributions-card";
 import { getGithubContributionsForMonth } from "@/features/contributions/contributions-queries";
-import { getContributionsYearMonthFromCookies } from "@/features/contributions/lib/contributions-month";
+import { resolveContributionsYearMonth } from "@/features/contributions/lib/contributions-month";
 import { GridContainer } from "@/features/home/components/grid-container";
 import { MapCard } from "@/features/home/components/map/MapCard";
 import { MapCardSkeleton } from "@/features/home/components/map/MapCardSkeleton";
@@ -25,21 +25,23 @@ import {
   ProjectCardSkeleton,
 } from "@/features/projects/components/project-card";
 import { getProjectSlugs } from "@/features/projects/projects-queries";
-import { MAIN_LAYOUTS_KEY } from "@/lib/site/constants";
+import { MAIN_GRID_LAYOUT_MODE } from "@/lib/site/constants";
 import {
   applyResizePolicyToLayouts,
   generateLayouts,
   gridSectionInitialWidth,
   mainGridAllowedLayoutIds,
 } from "@/lib/site/grid";
+import { homeSearchParamsCache } from "@/lib/site/url-state";
 import { gridInitialWidthFromHeaders } from "@/lib/site/viewport-from-headers";
 
 async function ContributionsCardLoader() {
   await connection();
-  const cookieStore = await cookies();
   const ownerData = getOwnerData();
   const login = ownerData.githubUser.trim();
-  const { year, month } = getContributionsYearMonthFromCookies(cookieStore);
+  const { year, month } = resolveContributionsYearMonth(
+    homeSearchParamsCache.get("contributionsMonth"),
+  );
 
   const contributionsPromise = login
     ? getGithubContributionsForMonth(login, year, month)
@@ -55,25 +57,33 @@ async function ContributionsCardLoader() {
 }
 
 export async function MainGrid() {
-  const [headerList, cookieStore, projectSlugs] = await Promise.all([
+  const [headerList, projectSlugs] = await Promise.all([
     headers(),
-    cookies(),
     getProjectSlugs(),
   ]);
 
   const ownerData = getOwnerData();
-  const layouts = getLayouts(
-    { layoutKey: MAIN_LAYOUTS_KEY, projectSlugs },
-    cookieStore,
-  );
+  const activeTab = homeSearchParamsCache.get("activeTab");
+  const layoutPreset = homeSearchParamsCache.get("gridLayout");
+  const layouts = getLayouts({
+    mode: MAIN_GRID_LAYOUT_MODE,
+    activeTab,
+    projectSlugs,
+    layoutPreset,
+  });
   const allowedLayoutIds = mainGridAllowedLayoutIds(projectSlugs);
 
   return (
     <GridContainer
       layouts={layouts}
-      layoutKey={MAIN_LAYOUTS_KEY}
+      mode={MAIN_GRID_LAYOUT_MODE}
       ssrInitialWidth={gridInitialWidthFromHeaders(headerList)}
-      allowedLayoutIds={allowedLayoutIds}
+      persistOptions={{
+        mode: MAIN_GRID_LAYOUT_MODE,
+        itemIds: allowedLayoutIds,
+        activeTab,
+        projectSlugs,
+      }}
     >
       <Card variant="item" key="me" data-card-role="about">
         <AboutMe />
@@ -113,11 +123,7 @@ export async function MainGrid() {
         </Suspense>
       </Card>
       {projectSlugs.map((projectSlug, index) => (
-        <Card
-          variant="item"
-          key={projectSlug}
-          data-card-role="project"
-        >
+        <Card variant="item" key={projectSlug} data-card-role="project">
           <Suspense fallback={<ProjectCardSkeleton />}>
             <ProjectCard projectSlug={projectSlug} priority={index === 0} />
           </Suspense>
@@ -133,16 +139,22 @@ export async function MainGridSkeleton() {
   const projectSlugs = await getProjectSlugs();
   const layouts = applyResizePolicyToLayouts(
     generateLayouts("All", projectSlugs),
-    MAIN_LAYOUTS_KEY,
+    MAIN_GRID_LAYOUT_MODE,
   );
   const allowedLayoutIds = mainGridAllowedLayoutIds(projectSlugs);
 
   return (
     <GridContainer
       layouts={layouts}
-      layoutKey={MAIN_LAYOUTS_KEY}
+      mode={MAIN_GRID_LAYOUT_MODE}
       ssrInitialWidth={gridSectionInitialWidth(SKELETON_VIEWPORT_WIDTH)}
-      allowedLayoutIds={allowedLayoutIds}
+      interactive={false}
+      persistOptions={{
+        mode: MAIN_GRID_LAYOUT_MODE,
+        itemIds: allowedLayoutIds,
+        activeTab: "All",
+        projectSlugs,
+      }}
     >
       <Card variant="item" key="me" data-card-role="about">
         <Skeleton className="size-full" />
@@ -165,11 +177,7 @@ export async function MainGridSkeleton() {
         <ContributionsCardSkeleton />
       </Card>
       {projectSlugs.map((projectSlug) => (
-        <Card
-          variant="item"
-          key={projectSlug}
-          data-card-role="project"
-        >
+        <Card variant="item" key={projectSlug} data-card-role="project">
           <ProjectCardSkeleton />
         </Card>
       ))}

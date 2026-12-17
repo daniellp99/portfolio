@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { MAIN_LAYOUTS_KEY } from "@/lib/site/constants";
+import { MAIN_GRID_LAYOUT_MODE } from "@/lib/site/constants";
 
 import {
   ALL_RESIZE_HANDLES,
@@ -101,7 +101,7 @@ describe("applyResizePolicyToLayouts", () => {
           { i: "toggle-theme", x: 3, y: 4, w: 1, h: 1 },
         ],
       },
-      MAIN_LAYOUTS_KEY,
+      MAIN_GRID_LAYOUT_MODE,
     );
     expect(layouts.lg?.[0]?.isResizable).toBe(true);
     expect(layouts.lg?.[1]?.h).toBe(1);

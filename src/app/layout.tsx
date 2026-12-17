@@ -3,14 +3,11 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { Metadata, Viewport } from "next";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Skeleton } from "@/components/ui/skeleton";
 
 import { ThemeProvider } from "@/components/Providers";
-import { SlideSuspense } from "@/components/SlideSuspense";
-import { NavBar } from "@/components/nav-bar";
-import { NavItems } from "@/features/home/components/nav-items";
 import { getOwnerData } from "@/features/owner/owner-queries";
 import { buildRootLayoutMetadata } from "@/lib/site/metadata";
 
@@ -37,17 +34,11 @@ export const viewport: Viewport = {
   ],
 };
 
-function NavItemsSkeleton() {
-  return <Skeleton variant="pill" className="h-12 w-68.25" />;
-}
-
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const contactEmail = getOwnerData().email;
-
   return (
     <html
       lang="en"
@@ -75,16 +66,13 @@ export default function RootLayout({
           Skip to content
         </a>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <ScrollArea className="h-screen">
-            <main id="main" className="w-full">
-              <NavBar contactEmail={contactEmail}>
-                <SlideSuspense fallback={<NavItemsSkeleton />}>
-                  <NavItems />
-                </SlideSuspense>
-              </NavBar>
-              {children}
-            </main>
-          </ScrollArea>
+          <NuqsAdapter>
+            <ScrollArea className="h-screen">
+              <main id="main" className="w-full">
+                {children}
+              </main>
+            </ScrollArea>
+          </NuqsAdapter>
         </ThemeProvider>
         <Analytics />
         <SpeedInsights />

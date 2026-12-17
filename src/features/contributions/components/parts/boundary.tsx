@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { changeContributionsMonth } from "@/features/contributions/contributions-actions";
+import { refreshContributionsMonthCache } from "@/features/contributions/contributions-actions";
 
 type ContributionsBoundaryValue = {
   year: number;
@@ -56,7 +56,7 @@ export function ContributionsBoundary({
     retryPending,
     retry: () => {
       startTransition(() => {
-        void changeContributionsMonth({ year, month }).then(() => {
+        void refreshContributionsMonthCache({ year, month }).then(() => {
           setAttempt((current) => current + 1);
         });
       });

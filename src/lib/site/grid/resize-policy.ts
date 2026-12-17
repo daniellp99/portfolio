@@ -1,6 +1,6 @@
 import type { Layout, LayoutItem, ResponsiveLayouts } from "react-grid-layout";
 
-import { MAIN_LAYOUTS_KEY } from "@/lib/site/constants";
+import type { GridLayoutMode } from "@/lib/site/constants";
 
 import {
   CANONICAL_LAYOUT_BREAKPOINT_KEYS,
@@ -22,11 +22,7 @@ export const ALL_RESIZE_HANDLES = [
   LayoutItem["resizeHandles"]
 >[number][];
 
-export type GridResizePolicyMode = "main" | "image";
-
-function layoutKeyToResizePolicyMode(layoutKey: string): GridResizePolicyMode {
-  return layoutKey === MAIN_LAYOUTS_KEY ? "main" : "image";
-}
+export type GridResizePolicyMode = GridLayoutMode;
 
 function geometryOnly(item: LayoutItem): LayoutItem {
   return {
@@ -72,10 +68,9 @@ export function applyResizePolicyToLayoutItem(
 
 export function applyResizePolicyToLayout(
   layout: Layout,
-  layoutKey: string,
+  mode: GridResizePolicyMode,
   cols: number,
 ): Layout {
-  const mode = layoutKeyToResizePolicyMode(layoutKey);
   const len = layout.length;
   const out: LayoutItem[] = new Array(len);
   for (let i = 0; i < len; i++) {
@@ -86,7 +81,7 @@ export function applyResizePolicyToLayout(
 
 export function applyResizePolicyToLayouts(
   layouts: ResponsiveLayouts,
-  layoutKey: string,
+  mode: GridResizePolicyMode,
 ): ResponsiveLayouts {
   const colsMap = GRID_RESPONSIVE_STATIC_PROPS.cols;
   const out: ResponsiveLayouts = {};
@@ -96,7 +91,7 @@ export function applyResizePolicyToLayouts(
     const layout = layouts[key];
     if (layout === undefined) continue;
     const cols = colsMap[key as keyof typeof colsMap];
-    out[key] = applyResizePolicyToLayout(layout, layoutKey, cols);
+    out[key] = applyResizePolicyToLayout(layout, mode, cols);
   }
 
   return out;

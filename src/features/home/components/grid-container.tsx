@@ -1,10 +1,8 @@
 "use client";
 
-import { type SetLayoutsOptions } from "@/features/home/home-actions";
-import { LayoutKey } from "@/lib/site/constants";
-import { gridSectionInitialWidth } from "@/lib/site/grid";
 import {
   ReactNode,
+  Suspense,
   useLayoutEffect,
   useRef,
   useState,
@@ -12,7 +10,11 @@ import {
 } from "react";
 import type { ResponsiveLayouts } from "react-grid-layout";
 
-import GridResponsive from "@/features/home/components/grid-responsive";
+import GridResponsive, {
+  type GridPersistOptions,
+} from "@/features/home/components/grid-responsive";
+import type { GridLayoutMode } from "@/lib/site/constants";
+import { gridSectionInitialWidth } from "@/lib/site/grid";
 
 function subscribeNoop() {
   return () => {};
@@ -25,15 +27,17 @@ function readViewportGridWidth(): number {
 function GridContainerLayout({
   children,
   layouts,
-  layoutKey,
+  mode,
   initialWidth,
-  setLayoutsOptions,
+  persistOptions,
+  interactive,
 }: {
   children: ReactNode;
   layouts: ResponsiveLayouts;
-  layoutKey: LayoutKey;
+  mode: GridLayoutMode;
   initialWidth: number;
-  setLayoutsOptions: SetLayoutsOptions;
+  persistOptions: GridPersistOptions;
+  interactive: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(initialWidth);
@@ -55,17 +59,35 @@ function GridContainerLayout({
     return () => observer.disconnect();
   }, []);
 
+  const staticGrid = (
+    <GridResponsive
+      layouts={layouts}
+      mode={mode}
+      width={width}
+      interactive={false}
+      persistOptions={persistOptions}
+    >
+      {children}
+    </GridResponsive>
+  );
+
   return (
     <div ref={containerRef} className="relative w-full max-w-full">
-      <GridResponsive
-        layouts={layouts}
-        layoutKey={layoutKey}
-        width={width}
-        interactive
-        setLayoutsOptions={setLayoutsOptions}
-      >
-        {children}
-      </GridResponsive>
+      {interactive ? (
+        <Suspense fallback={staticGrid}>
+          <GridResponsive
+            layouts={layouts}
+            mode={mode}
+            width={width}
+            interactive
+            persistOptions={persistOptions}
+          >
+            {children}
+          </GridResponsive>
+        </Suspense>
+      ) : (
+        staticGrid
+      )}
     </div>
   );
 }
@@ -73,22 +95,18 @@ function GridContainerLayout({
 export function GridContainer({
   children,
   layouts,
-  layoutKey,
+  mode,
   ssrInitialWidth,
-  allowedLayoutIds,
-  imageSrcs,
+  persistOptions,
+  interactive = true,
 }: {
   children: ReactNode;
   layouts: ResponsiveLayouts;
-  layoutKey: LayoutKey;
+  mode: GridLayoutMode;
   ssrInitialWidth: number;
-  allowedLayoutIds?: readonly string[];
-  imageSrcs?: readonly string[];
+  persistOptions: GridPersistOptions;
+  interactive?: boolean;
 }) {
-  const setLayoutsOptions: SetLayoutsOptions =
-    allowedLayoutIds !== undefined || imageSrcs !== undefined
-      ? { allowedLayoutIds, imageSrcs }
-      : {};
   const initialWidth = useSyncExternalStore(
     subscribeNoop,
     readViewportGridWidth,
@@ -99,9 +117,10 @@ export function GridContainer({
     <GridContainerLayout
       key={initialWidth}
       layouts={layouts}
-      layoutKey={layoutKey}
+      mode={mode}
       initialWidth={initialWidth}
-      setLayoutsOptions={setLayoutsOptions}
+      persistOptions={persistOptions}
+      interactive={interactive}
     >
       {children}
     </GridContainerLayout>

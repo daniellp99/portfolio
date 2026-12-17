@@ -8,38 +8,36 @@ import {
   startOfMonth,
 } from "date-fns";
 import { formatInTimeZone, toZonedTime } from "date-fns-tz";
-import type { ReadonlyRequestCookies } from "next/dist/server/web/spec-extension/adapters/request-cookies";
 
-import {
-  contributionsMonthCookieSchema,
-  type ContributionsYearMonth,
-} from "@/lib/schemas/contributions-month";
+import type { ContributionsYearMonth } from "@/lib/schemas/contributions-month";
 
-import {
-  CONTRIBUTIONS_MONTH_COOKIE_KEY,
-  CONTRIBUTIONS_TZ,
-} from "@/lib/site/constants";
+import { CONTRIBUTIONS_TZ } from "@/lib/site/constants";
 import { getMonthStartInZone } from "./calendar-projection";
 
 export type { ContributionsYearMonth } from "@/lib/schemas/contributions-month";
 
-export function formatContributionsMonthCookie({
+export function formatContributionsMonthParam({
   month,
   year,
 }: ContributionsYearMonth): string {
   return `${String(month).padStart(2, "0")}-${year}`;
 }
 
-export function getContributionsYearMonthFromCookies(
-  cookieStore: Pick<ReadonlyRequestCookies, "get">,
+export function resolveContributionsYearMonth(
+  fromUrl: ContributionsYearMonth | null | undefined,
   timeZone: string = CONTRIBUTIONS_TZ,
   now?: Date,
 ): ContributionsYearMonth {
-  const raw = cookieStore.get(CONTRIBUTIONS_MONTH_COOKIE_KEY)?.value;
-  const parsed = contributionsMonthCookieSchema.safeParse(raw);
-  if (parsed.success) {
-    return parsed.data;
-  }
+  if (fromUrl) return fromUrl;
+  return contributionsYearMonthFromDate(
+    getCurrentContributionsMonthInZone(now ?? new Date(), timeZone),
+  );
+}
+
+export function getCurrentContributionsYearMonth(
+  timeZone: string = CONTRIBUTIONS_TZ,
+  now?: Date,
+): ContributionsYearMonth {
   return contributionsYearMonthFromDate(
     getCurrentContributionsMonthInZone(now ?? new Date(), timeZone),
   );
@@ -184,21 +182,6 @@ type ContributionsMonthFormFields = {
 export type ContributionsMonthFormState =
   | (ContributionsMonthFormFields & { status: "ok" })
   | (ContributionsMonthFormFields & { status: "error"; error: string });
-
-export function contributionsMonthFormError(
-  prevState: ContributionsMonthFormState,
-  error: string,
-): ContributionsMonthFormState {
-  return {
-    status: "error",
-    year: prevState.year,
-    month: prevState.month,
-    caption: prevState.caption,
-    canGoPrev: prevState.canGoPrev,
-    canGoNext: prevState.canGoNext,
-    error,
-  };
-}
 
 export function stepContributionsMonthFormState(
   prevState: ContributionsMonthFormState,

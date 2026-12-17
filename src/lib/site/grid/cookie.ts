@@ -5,7 +5,6 @@ import {
   jsonToLogicalLayouts,
   LogicalLayouts,
 } from "@/lib/schemas/layouts";
-import { COOKIE_VALUE_MAX_LENGTH } from "../constants";
 import {
   CANONICAL_LAYOUT_BREAKPOINT_KEYS,
   LOGICAL_LAYOUT_BREAKPOINT_KEYS,
@@ -14,16 +13,13 @@ import {
 } from "./config";
 import { BASE_ITEM_ORDER } from "./defaults";
 
-export type LayoutPersistenceOptions = {
+type LayoutPersistenceOptions = {
   allowedLayoutIds?: readonly string[];
   imageSrcs?: readonly string[];
 };
 
-export type CompactForCookieOptions = LayoutPersistenceOptions;
-export type ExpandFromCookieOptions = Pick<
-  LayoutPersistenceOptions,
-  "imageSrcs"
->;
+type CompactForCookieOptions = LayoutPersistenceOptions;
+type ExpandFromCookieOptions = Pick<LayoutPersistenceOptions, "imageSrcs">;
 
 const LOGICAL_KEY_COUNT = LOGICAL_LAYOUT_BREAKPOINT_KEYS.length;
 const CANONICAL_KEY_COUNT = CANONICAL_LAYOUT_BREAKPOINT_KEYS.length;
@@ -249,13 +245,6 @@ function expandLogicalToResponsive(
   return out;
 }
 
-export function cookieValueWithinLimit(
-  cookieName: string,
-  value: string,
-): boolean {
-  return cookieName.length + value.length <= COOKIE_VALUE_MAX_LENGTH;
-}
-
 export function mainGridAllowedLayoutIds(
   projectSlugs: readonly string[],
 ): readonly string[] {
@@ -368,7 +357,7 @@ export function expandFromCookie(
   return expandLogicalToResponsive(result.data, options.imageSrcs);
 }
 
-export function normalizeLayoutsFromCookie(
+export function normalizeLayouts(
   decoded: ResponsiveLayouts,
   defaults: ResponsiveLayouts,
 ): ResponsiveLayouts {
