@@ -62,44 +62,39 @@ export function ContributionsMonthCalendar({
     (_current, next: ContributionsMonthFormState) => next,
   );
 
-  function submitAction(formData: FormData) {
-    const intent = formData.get("intent");
-    if (intent === "prev" || intent === "next") {
-      const next = stepContributionsMonthFormState(
-        optimisticState,
-        intent,
-        journeyStartAt,
-      );
-      if (next) {
-        capture("contributions_month_changed", {
-          year: next.year,
-          month: next.month,
-          direction: intent,
-        });
-        addTransitionType(intent === "next" ? "nav-forward" : "nav-back");
-        setOptimisticState({
-          ...next,
-          canGoPrev: optimisticState.canGoPrev,
-          canGoNext: optimisticState.canGoNext,
-        });
-        const current = getCurrentContributionsYearMonth();
-        const isCurrent =
-          next.year === current.year && next.month === current.month;
-        void setHomeState({
-          contributionsMonth: isCurrent
-            ? null
-            : { year: next.year, month: next.month },
-        }).then(() => {
-          router.refresh();
-        });
-      }
-    }
-    formAction(formData);
-  }
-
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    submitAction(formDataFromSubmit(event));
+    const formData = formDataFromSubmit(event);
+    const intent = formData.get("intent");
+    startTransition(() => {
+      if (intent === "prev" || intent === "next") {
+        const next = stepContributionsMonthFormState(
+          optimisticState,
+          intent,
+          journeyStartAt,
+        );
+        if (next) {
+          capture("contributions_month_changed", {
+            year: next.year,
+            month: next.month,
+            direction: intent,
+          });
+          addTransitionType(intent === "next" ? "nav-forward" : "nav-back");
+          setOptimisticState(next);
+          const current = getCurrentContributionsYearMonth();
+          const isCurrent =
+            next.year === current.year && next.month === current.month;
+          void setHomeState({
+            contributionsMonth: isCurrent
+              ? null
+              : { year: next.year, month: next.month },
+          }).then(() => {
+            router.refresh();
+          });
+        }
+      }
+      formAction(formData);
+    });
   }
 
   const { year, month, caption, canGoPrev, canGoNext } = optimisticState;

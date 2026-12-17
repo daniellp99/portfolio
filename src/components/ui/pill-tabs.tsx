@@ -114,28 +114,6 @@ function setIndicatorTransitionEnabled(
   indicator.style.transition = enabled ? "" : "none";
 }
 
-function syncIndicatorForViewTransition(
-  list: HTMLElement,
-  indicator: HTMLElement,
-  activeValue: string | undefined,
-) {
-  const activeVt = document.activeViewTransition;
-  if (!activeVt) {
-    setIndicatorTransitionEnabled(indicator, true);
-    syncIndicator(list, indicator, activeValue);
-    return;
-  }
-
-  setIndicatorTransitionEnabled(indicator, false);
-  syncIndicator(list, indicator, activeValue);
-  void activeVt.finished.finally(() => {
-    if (indicator.isConnected) {
-      setIndicatorTransitionEnabled(indicator, true);
-      syncIndicator(list, indicator, activeValue);
-    }
-  });
-}
-
 function PillTabsList({
   size = "default",
   className,
@@ -145,14 +123,34 @@ function PillTabsList({
   const { activeValue } = usePillTabsContext();
   const listRef = useRef<HTMLDivElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
+  const activeValueRef = useRef(activeValue);
+  activeValueRef.current = activeValue;
 
   useLayoutEffect(() => {
     const list = listRef.current;
     const indicator = indicatorRef.current;
     if (!list || !indicator) return;
 
-    const update = () =>
-      syncIndicatorForViewTransition(list, indicator, activeValue);
+    let cancelled = false;
+
+    const update = () => {
+      if (cancelled) return;
+      const activeVt = document.activeViewTransition;
+      if (!activeVt) {
+        setIndicatorTransitionEnabled(indicator, true);
+        syncIndicator(list, indicator, activeValueRef.current);
+        return;
+      }
+
+      setIndicatorTransitionEnabled(indicator, false);
+      syncIndicator(list, indicator, activeValueRef.current);
+      void activeVt.finished.finally(() => {
+        if (cancelled || !indicator.isConnected) return;
+        setIndicatorTransitionEnabled(indicator, true);
+        syncIndicator(list, indicator, activeValueRef.current);
+      });
+    };
+
     update();
 
     const observer = new ResizeObserver(update);
@@ -161,7 +159,10 @@ function PillTabsList({
     for (let i = 0; i < valueNodes.length; i++) {
       observer.observe(valueNodes[i]!);
     }
-    return () => observer.disconnect();
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
   }, [activeValue, children, size]);
 
   return (

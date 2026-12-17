@@ -60,22 +60,21 @@ export default function NavItemsClient() {
     (_current, next: MainGridTabFormState) => next,
   );
 
-  function submitAction(formData: FormData) {
-    const parsed = tabsTypeSchema.safeParse(formData.get("tab"));
-    if (parsed.success) {
-      capture("grid_tab_switched", { tab: parsed.data });
-      setOptimisticState({ status: "ok", activeTab: parsed.data });
-      void setHomeState({
-        activeTab: parsed.data,
-        gridLayout: null,
-      });
-    }
-    formAction(formData);
-  }
-
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    submitAction(formDataFromSubmit(event));
+    const formData = formDataFromSubmit(event);
+    const parsed = tabsTypeSchema.safeParse(formData.get("tab"));
+    startTransition(() => {
+      if (parsed.success) {
+        capture("grid_tab_switched", { tab: parsed.data });
+        setOptimisticState({ status: "ok", activeTab: parsed.data });
+        void setHomeState({
+          activeTab: parsed.data,
+          gridLayout: null,
+        });
+      }
+      formAction(formData);
+    });
   }
 
   const error =
