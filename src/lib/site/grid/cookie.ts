@@ -1,11 +1,6 @@
 import type { Layout, LayoutItem, ResponsiveLayouts } from "react-grid-layout";
 
 import {
-  DecodedLayoutsItem,
-  jsonToLogicalLayouts,
-  LogicalLayouts,
-} from "@/lib/schemas/layouts";
-import {
   CANONICAL_LAYOUT_BREAKPOINT_KEYS,
   LOGICAL_LAYOUT_BREAKPOINT_KEYS,
   MAIN_GRID_PROJECT_SLOT_COUNT,
@@ -13,20 +8,8 @@ import {
 } from "./config";
 import { BASE_ITEM_ORDER } from "./defaults";
 
-type LayoutPersistenceOptions = {
-  allowedLayoutIds?: readonly string[];
-  imageSrcs?: readonly string[];
-};
-
-type CompactForCookieOptions = LayoutPersistenceOptions;
-type ExpandFromCookieOptions = Pick<LayoutPersistenceOptions, "imageSrcs">;
-
 const LOGICAL_KEY_COUNT = LOGICAL_LAYOUT_BREAKPOINT_KEYS.length;
 const CANONICAL_KEY_COUNT = CANONICAL_LAYOUT_BREAKPOINT_KEYS.length;
-
-function roundCoord(n: number): number {
-  return Math.round(n * 1000) / 1000;
-}
 
 function cloneLayoutItem(item: LayoutItem): LayoutItem {
   const out: LayoutItem = {
@@ -56,18 +39,6 @@ function cloneLayout(layout: Layout): Layout {
   return out;
 }
 
-function cloneLayoutAliasPair(layout: Layout): [Layout, Layout] {
-  const len = layout.length;
-  const a: LayoutItem[] = new Array(len);
-  const b: LayoutItem[] = new Array(len);
-  for (let i = 0; i < len; i++) {
-    const item = layout[i]!;
-    a[i] = cloneLayoutItem(item);
-    b[i] = cloneLayoutItem(item);
-  }
-  return [a, b];
-}
-
 function logicalLayoutSource(
   layouts: ResponsiveLayouts,
   key: LogicalLayoutBreakpoint,
@@ -75,23 +46,6 @@ function logicalLayoutSource(
   if (key === "lg") return layouts.lg ?? layouts.md;
   if (key === "sm") return layouts.sm;
   return layouts.xs ?? layouts.xxs;
-}
-
-function layoutIndexFromId(id: string, max: number): number | null {
-  const index = Number(id);
-  if (!Number.isInteger(index) || index < 0 || index >= max) return null;
-  return index;
-}
-
-function isIdAllowed(
-  id: string,
-  allowedIds: readonly string[] | undefined,
-): boolean {
-  if (allowedIds === undefined) return true;
-  for (let j = 0; j < allowedIds.length; j++) {
-    if (allowedIds[j] === id) return true;
-  }
-  return false;
 }
 
 function shouldSkipBreakpointSync(
@@ -106,143 +60,6 @@ function shouldSkipBreakpointSync(
     return key === "xs" || key === "xxs";
   }
   return false;
-}
-
-function buildSrcToIndexLookup(
-  imageSrcs: readonly string[],
-): Record<string, string> {
-  const lookup: Record<string, string> = Object.create(null);
-  for (let index = 0; index < imageSrcs.length; index++) {
-    lookup[imageSrcs[index]!] = String(index);
-  }
-  return lookup;
-}
-
-function encodeLogicalBreakpoint(
-  layout: Layout,
-  allowedIds: readonly string[] | undefined,
-  srcToIndex: Record<string, string> | undefined,
-): DecodedLayoutsItem[] {
-  const len = layout.length;
-  const out: DecodedLayoutsItem[] = new Array(len);
-  let w = 0;
-  for (let i = 0; i < len; i++) {
-    const item = layout[i]!;
-    if (!isIdAllowed(item.i, allowedIds)) continue;
-
-    let id = item.i;
-    if (srcToIndex !== undefined) {
-      const indexId = srcToIndex[id];
-      if (indexId === undefined) continue;
-      id = indexId;
-    }
-
-    out[w++] = {
-      i: id,
-      x: roundCoord(item.x),
-      y: roundCoord(item.y),
-      w: roundCoord(item.w),
-      h: roundCoord(item.h),
-    };
-  }
-  out.length = w;
-  return out;
-}
-
-function remapLayoutIndexIds(
-  layout: Layout,
-  imageSrcs: readonly string[],
-): Layout {
-  const len = layout.length;
-  const out: LayoutItem[] = new Array(len);
-  let w = 0;
-  for (let i = 0; i < len; i++) {
-    const item = layout[i]!;
-    const index = layoutIndexFromId(item.i, imageSrcs.length);
-    if (index === null) continue;
-    const copy = cloneLayoutItem(item);
-    copy.i = imageSrcs[index]!;
-    out[w++] = copy;
-  }
-  out.length = w;
-  return out;
-}
-
-function expandAliasBreakpoint(
-  layout: Layout,
-  imageSrcs: readonly string[] | undefined,
-): [Layout, Layout] {
-  if (imageSrcs === undefined) {
-    return cloneLayoutAliasPair(layout);
-  }
-
-  const len = layout.length;
-  const a: LayoutItem[] = new Array(len);
-  const b: LayoutItem[] = new Array(len);
-  let w = 0;
-  for (let i = 0; i < len; i++) {
-    const item = layout[i]!;
-    const index = layoutIndexFromId(item.i, imageSrcs.length);
-    if (index === null) continue;
-    const copy = cloneLayoutItem(item);
-    copy.i = imageSrcs[index]!;
-    a[w] = copy;
-    b[w] = cloneLayoutItem(copy);
-    w++;
-  }
-  a.length = w;
-  b.length = w;
-  return [a, b];
-}
-
-function expandSingleBreakpoint(
-  layout: Layout,
-  imageSrcs: readonly string[] | undefined,
-): Layout {
-  return imageSrcs === undefined
-    ? layout
-    : remapLayoutIndexIds(layout, imageSrcs);
-}
-
-function assignAliasPair(
-  out: ResponsiveLayouts,
-  pair: [Layout, Layout],
-  keys: readonly ["lg", "md"] | readonly ["xs", "xxs"],
-): void {
-  out[keys[0]] = pair[0];
-  out[keys[1]] = pair[1];
-}
-
-function expandLogicalToResponsive(
-  logical: LogicalLayouts,
-  imageSrcs: readonly string[] | undefined,
-): ResponsiveLayouts {
-  const out: ResponsiveLayouts = {};
-
-  for (let i = 0; i < LOGICAL_KEY_COUNT; i++) {
-    const key = LOGICAL_LAYOUT_BREAKPOINT_KEYS[i]!;
-    const layout = logical[key];
-    if (layout === undefined) continue;
-
-    if (key === "lg") {
-      assignAliasPair(out, expandAliasBreakpoint(layout, imageSrcs), [
-        "lg",
-        "md",
-      ]);
-      continue;
-    }
-    if (key === "xs") {
-      assignAliasPair(out, expandAliasBreakpoint(layout, imageSrcs), [
-        "xs",
-        "xxs",
-      ]);
-      continue;
-    }
-
-    out.sm = expandSingleBreakpoint(layout, imageSrcs);
-  }
-
-  return out;
 }
 
 export function mainGridAllowedLayoutIds(
@@ -327,36 +144,6 @@ export function syncLayoutsForPersistence(
   return merged;
 }
 
-export function compactForCookie(
-  layouts: ResponsiveLayouts,
-  options: CompactForCookieOptions = {},
-): string {
-  const allowedIds = options.allowedLayoutIds;
-  const srcToIndex =
-    options.imageSrcs !== undefined
-      ? buildSrcToIndexLookup(options.imageSrcs)
-      : undefined;
-  const logical: LogicalLayouts = {};
-
-  for (let i = 0; i < LOGICAL_KEY_COUNT; i++) {
-    const key = LOGICAL_LAYOUT_BREAKPOINT_KEYS[i]!;
-    const layout = logicalLayoutSource(layouts, key);
-    if (layout === undefined) continue;
-    logical[key] = encodeLogicalBreakpoint(layout, allowedIds, srcToIndex);
-  }
-
-  return jsonToLogicalLayouts.encode(logical);
-}
-
-export function expandFromCookie(
-  jsonString: string,
-  options: ExpandFromCookieOptions = {},
-): ResponsiveLayouts | null {
-  const result = jsonToLogicalLayouts.safeDecode(jsonString);
-  if (!result.success) return null;
-  return expandLogicalToResponsive(result.data, options.imageSrcs);
-}
-
 export function normalizeLayouts(
   decoded: ResponsiveLayouts,
   defaults: ResponsiveLayouts,
@@ -364,9 +151,9 @@ export function normalizeLayouts(
   const out: ResponsiveLayouts = {};
   for (let i = 0; i < CANONICAL_LAYOUT_BREAKPOINT_KEYS.length; i++) {
     const key = CANONICAL_LAYOUT_BREAKPOINT_KEYS[i]!;
-    const fromCookie = decoded[key];
-    if (fromCookie !== undefined) {
-      out[key] = fromCookie;
+    const fromDecoded = decoded[key];
+    if (fromDecoded !== undefined) {
+      out[key] = fromDecoded;
       continue;
     }
     const fallback = defaults[key];
