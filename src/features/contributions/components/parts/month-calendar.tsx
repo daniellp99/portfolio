@@ -53,7 +53,11 @@ export function ContributionsMonthCalendar({
 
     startTransition(() => {
       addTransitionType(intent === "next" ? "nav-forward" : "nav-back");
-      setOptimisticState(next);
+      setOptimisticState({
+        ...next,
+        canGoPrev: optimisticState.canGoPrev,
+        canGoNext: optimisticState.canGoNext,
+      });
     });
   }
 
