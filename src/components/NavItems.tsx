@@ -1,7 +1,7 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { useActionState, useOptimistic } from "react";
+import { useQueryStates } from "nuqs";
+import { useActionState, useOptimistic, useTransition } from "react";
 
 import { FieldError } from "@/components/ui/field";
 import { PillTabs } from "@/components/ui/pill-tabs-group";
@@ -13,6 +13,7 @@ import {
 import { capture } from "@/lib/analytics";
 import { MAIN_GRID_TABPANEL_ID } from "@/lib/site/constants";
 import { tabs, tabsTypeSchema, type TabsType } from "@/lib/site/tabs";
+import { homeParsers, homeQueryStateOptions } from "@/lib/site/url-state";
 
 function mainGridTabId(tabId: TabsType) {
   return `main-grid-tab-${tabId}`;
@@ -22,17 +23,18 @@ function mainGridTabLabelId(tabId: TabsType) {
   return `${mainGridTabId(tabId)}-label`;
 }
 
-function tabFromSearchParams(searchParams: URLSearchParams): TabsType {
-  const parsed = tabsTypeSchema.safeParse(searchParams.get("tab"));
-  return parsed.success ? parsed.data : "All";
-}
-
 export default function NavItemsClient() {
-  const searchParams = useSearchParams();
-  const urlTab = tabFromSearchParams(searchParams);
+  const [, startTransition] = useTransition();
+  const [homeState, setHomeState] = useQueryStates(homeParsers, {
+    ...homeQueryStateOptions,
+    history: "push",
+    shallow: true,
+    startTransition,
+  });
+
   const urlState: MainGridTabFormState = {
     status: "ok",
-    activeTab: urlTab,
+    activeTab: homeState.activeTab,
   };
 
   const [state, formAction, isPending] = useActionState(
@@ -49,6 +51,10 @@ export default function NavItemsClient() {
     if (parsed.success) {
       capture("grid_tab_switched", { tab: parsed.data });
       setOptimisticState({ status: "ok", activeTab: parsed.data });
+      void setHomeState({
+        activeTab: parsed.data,
+        gridLayout: null,
+      });
     }
     formAction(formData);
   }

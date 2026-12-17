@@ -1,6 +1,6 @@
 "use server";
 
-import { redirectWithHomeSearchParams } from "@/lib/site/home-search-params-redirect";
+import { redirectHomeSearchParamsForDocumentPost } from "@/lib/site/home-search-params-redirect";
 import { tabsTypeSchema, type TabsType } from "@/lib/site/tabs";
 
 export type MainGridTabFormState =
@@ -25,8 +25,10 @@ export async function switchMainGridTabFormAction(
     return { status: "ok", activeTab: tab };
   }
 
-  return redirectWithHomeSearchParams({
+  await redirectHomeSearchParamsForDocumentPost({
     activeTab: tab,
     gridLayout: null,
   });
+
+  return { status: "ok", activeTab: tab };
 }

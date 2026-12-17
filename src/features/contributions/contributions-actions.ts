@@ -13,7 +13,7 @@ import {
 import { getOwnerData } from "@/features/owner/owner-queries";
 import { contributionsMonthIntentSchema } from "@/lib/schemas/contributions-month";
 import { CONTRIBUTIONS_TZ } from "@/lib/site/constants";
-import { redirectWithHomeSearchParams } from "@/lib/site/home-search-params-redirect";
+import { redirectHomeSearchParamsForDocumentPost } from "@/lib/site/home-search-params-redirect";
 
 export async function refreshContributionsMonthCache({
   year,
@@ -75,9 +75,11 @@ export async function changeContributionsMonthFormAction(
   const isCurrent =
     nextState.year === current.year && nextState.month === current.month;
 
-  return redirectWithHomeSearchParams({
+  await redirectHomeSearchParamsForDocumentPost({
     contributionsMonth: isCurrent
       ? null
       : { year: nextState.year, month: nextState.month },
   });
+
+  return nextState;
 }

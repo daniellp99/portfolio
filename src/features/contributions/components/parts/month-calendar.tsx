@@ -2,10 +2,13 @@
 
 import { formatInTimeZone } from "date-fns-tz";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useQueryStates } from "nuqs";
 import {
   addTransitionType,
   useActionState,
   useOptimistic,
+  useTransition,
 } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -15,10 +18,12 @@ import { capture } from "@/lib/analytics";
 import { changeContributionsMonthFormAction } from "@/features/contributions/contributions-actions";
 import { getMonthStartInZone } from "@/features/contributions/lib/calendar-projection";
 import {
+  getCurrentContributionsYearMonth,
   stepContributionsMonthFormState,
   type ContributionsMonthFormState,
 } from "@/features/contributions/lib/contributions-month";
 import { CONTRIBUTIONS_TZ } from "@/lib/site/constants";
+import { homeParsers, homeQueryStateOptions } from "@/lib/site/url-state";
 
 export function ContributionsMonthCalendar({
   initialState,
@@ -27,6 +32,15 @@ export function ContributionsMonthCalendar({
   initialState: ContributionsMonthFormState;
   journeyStartAt: string;
 }) {
+  const router = useRouter();
+  const [, startTransition] = useTransition();
+  const [, setHomeState] = useQueryStates(homeParsers, {
+    ...homeQueryStateOptions,
+    history: "push",
+    shallow: true,
+    startTransition,
+  });
+
   const [state, formAction, isPending] = useActionState(
     changeContributionsMonthFormAction,
     initialState,
@@ -55,6 +69,16 @@ export function ContributionsMonthCalendar({
           ...next,
           canGoPrev: optimisticState.canGoPrev,
           canGoNext: optimisticState.canGoNext,
+        });
+        const current = getCurrentContributionsYearMonth();
+        const isCurrent =
+          next.year === current.year && next.month === current.month;
+        void setHomeState({
+          contributionsMonth: isCurrent
+            ? null
+            : { year: next.year, month: next.month },
+        }).then(() => {
+          router.refresh();
         });
       }
     }
