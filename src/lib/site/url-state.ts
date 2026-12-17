@@ -1,6 +1,7 @@
 import {
   createLoader,
   createParser,
+  createSerializer,
   parseAsStringLiteral,
   type UrlKeys,
 } from "nuqs/server";
@@ -53,6 +54,11 @@ const homeUrlKeys = {
 
 export const loadHomeSearchParams = createLoader(homeParsers, {
   urlKeys: homeUrlKeys,
+});
+
+export const serializeHomeSearchParams = createSerializer(homeParsers, {
+  urlKeys: homeUrlKeys,
+  clearOnDefault: true,
 });
 
 export const projectParsers = {

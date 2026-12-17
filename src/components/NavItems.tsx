@@ -1,10 +1,16 @@
 "use client";
 
-import { startTransition, useOptimistic } from "react";
 import { useQueryStates } from "nuqs";
+import {
+  startTransition,
+  useOptimistic,
+  useRef,
+  type FormEvent,
+} from "react";
 
 import { PillTabs } from "@/components/ui/pill-tabs-group";
 
+import { switchMainGridTabFormAction } from "@/features/home/home-actions";
 import { capture } from "@/lib/analytics";
 import { MAIN_GRID_TABPANEL_ID } from "@/lib/site/constants";
 import { tabs, tabsTypeSchema, type TabsType } from "@/lib/site/tabs";
@@ -31,6 +37,7 @@ export default function NavItemsClient({
   const liveTab = activeTab ?? initialTab;
   const [optimisticTab, setOptimisticTab] = useOptimistic(liveTab);
   const isPending = optimisticTab !== liveTab;
+  const skipSubmitForTab = useRef<TabsType | null>(null);
 
   function commitTab(tab: TabsType) {
     if (tab === optimisticTab) return;
@@ -46,14 +53,35 @@ export default function NavItemsClient({
     });
   }
 
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const tabValue =
+      submitter instanceof HTMLButtonElement ? submitter.value : null;
+    const parsed = tabsTypeSchema.safeParse(tabValue);
+    if (!parsed.success) return;
+
+    if (skipSubmitForTab.current === parsed.data) {
+      skipSubmitForTab.current = null;
+      return;
+    }
+
+    commitTab(parsed.data);
+  }
+
   function handleValueChange(value: string) {
     const parsed = tabsTypeSchema.safeParse(value);
     if (!parsed.success) return;
+    if (parsed.data === optimisticTab) return;
+
+    skipSubmitForTab.current = parsed.data;
     commitTab(parsed.data);
   }
 
   return (
-    <div
+    <form
+      action={switchMainGridTabFormAction}
+      onSubmit={handleSubmit}
       aria-label="Switch main grid view"
       data-active-tab={optimisticTab}
       aria-busy={isPending || undefined}
@@ -69,7 +97,9 @@ export default function NavItemsClient({
               aria-controls={MAIN_GRID_TABPANEL_ID}
               render={
                 <button
-                  type="button"
+                  type="submit"
+                  name="tab"
+                  value={tabId}
                   aria-labelledby={mainGridTabLabelId(tabId)}
                 />
               }
@@ -79,6 +109,6 @@ export default function NavItemsClient({
           ))}
         </PillTabs.List>
       </PillTabs.Root>
-    </div>
+    </form>
   );
 }

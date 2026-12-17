@@ -13,7 +13,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { capture } from "@/lib/analytics";
 
-import { refreshContributionsMonthCache } from "@/features/contributions/contributions-actions";
+import {
+  changeContributionsMonthFormAction,
+  refreshContributionsMonthCache,
+} from "@/features/contributions/contributions-actions";
 import { getMonthStartInZone } from "@/features/contributions/lib/calendar-projection";
 import {
   buildContributionsMonthFormState,
@@ -107,12 +110,15 @@ export function ContributionsMonthCalendar({
 
   return (
     <form
+      action={changeContributionsMonthFormAction}
       onSubmit={handleSubmit}
       aria-label="Change contributions month"
       aria-busy={isPending || undefined}
       data-pending={isPending || undefined}
       className="cancelDrag group/calendar flex h-10 items-center rounded-full bg-input px-1"
     >
+      <input type="hidden" name="year" value={year} />
+      <input type="hidden" name="month" value={month} />
       <Button
         type="submit"
         name="intent"
