@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { Suspense, ViewTransition, type ReactNode } from "react";
 
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -55,6 +55,24 @@ async function ContributionsCardLoader() {
   );
 }
 
+function MainGridCardTransition({
+  id,
+  children,
+}: {
+  id: string;
+  children: ReactNode;
+}) {
+  return (
+    <ViewTransition
+      name={`main-grid-card-${id}`}
+      share="grid-card-morph"
+      default="none"
+    >
+      <div className="size-full min-h-0 min-w-0">{children}</div>
+    </ViewTransition>
+  );
+}
+
 function MainGridCards({
   projectSlugs,
   skeleton,
@@ -66,64 +84,76 @@ function MainGridCards({
 
   return (
     <>
-      <Card variant="item" key="me" data-card-role="about">
-        {skeleton ? <Skeleton className="size-full" /> : <AboutMe />}
+      <Card key="me" variant="item" data-card-role="about">
+        <MainGridCardTransition id="me">
+          {skeleton ? <Skeleton className="size-full" /> : <AboutMe />}
+        </MainGridCardTransition>
       </Card>
-      <Card variant="item" key="toggle-theme" data-card-role="chrome">
-        {skeleton ? (
-          <Skeleton className="size-full" />
-        ) : (
-          <Suspense
-            fallback={
-              <div className="flex size-full items-center justify-center">
-                <div className="cancelDrag">
-                  <Skeleton
-                    variant="pill"
-                    className="h-10 w-full max-w-[calc(--spacing(10)*2+4px)]"
-                  />
+      <Card key="toggle-theme" variant="item" data-card-role="chrome">
+        <MainGridCardTransition id="toggle-theme">
+          {skeleton ? (
+            <Skeleton className="size-full" />
+          ) : (
+            <Suspense
+              fallback={
+                <div className="flex size-full items-center justify-center">
+                  <div className="cancelDrag">
+                    <Skeleton
+                      variant="pill"
+                      className="h-10 w-full max-w-[calc(--spacing(10)*2+4px)]"
+                    />
+                  </div>
                 </div>
-              </div>
-            }
-          >
-            <ThemeToggle />
-          </Suspense>
-        )}
+              }
+            >
+              <ThemeToggle />
+            </Suspense>
+          )}
+        </MainGridCardTransition>
       </Card>
-      <Card variant="item" key="skills" data-card-role="about">
-        {skeleton ? <Skeleton className="size-full" /> : <SkillsCard />}
+      <Card key="skills" variant="item" data-card-role="about">
+        <MainGridCardTransition id="skills">
+          {skeleton ? <Skeleton className="size-full" /> : <SkillsCard />}
+        </MainGridCardTransition>
       </Card>
-      <Card variant="item" key="maps" data-card-role="about">
-        {skeleton ? (
-          <MapCardSkeleton />
-        ) : (
-          <Suspense fallback={<MapCardSkeleton />}>
-            <MapCard tooltip={ownerData.avatarMarkerTooltip} />
-          </Suspense>
-        )}
+      <Card key="maps" variant="item" data-card-role="about">
+        <MainGridCardTransition id="maps">
+          {skeleton ? (
+            <MapCardSkeleton />
+          ) : (
+            <Suspense fallback={<MapCardSkeleton />}>
+              <MapCard tooltip={ownerData.avatarMarkerTooltip} />
+            </Suspense>
+          )}
+        </MainGridCardTransition>
       </Card>
       <Card
-        variant="item"
         key="contributions"
+        variant="item"
         data-card-role="activity"
         className="flex flex-col"
       >
-        {skeleton ? (
-          <ContributionsCardSkeleton />
-        ) : (
-          <Suspense fallback={<ContributionsCardSkeleton />}>
-            <ContributionsCardLoader />
-          </Suspense>
-        )}
-      </Card>
-      {projectSlugs.map((projectSlug, index) => (
-        <Card variant="item" key={projectSlug} data-card-role="project">
+        <MainGridCardTransition id="contributions">
           {skeleton ? (
-            <ProjectCardSkeleton />
+            <ContributionsCardSkeleton />
           ) : (
-            <Suspense fallback={<ProjectCardSkeleton />}>
-              <ProjectCard projectSlug={projectSlug} priority={index === 0} />
+            <Suspense fallback={<ContributionsCardSkeleton />}>
+              <ContributionsCardLoader />
             </Suspense>
           )}
+        </MainGridCardTransition>
+      </Card>
+      {projectSlugs.map((projectSlug, index) => (
+        <Card key={projectSlug} variant="item" data-card-role="project">
+          <MainGridCardTransition id={projectSlug}>
+            {skeleton ? (
+              <ProjectCardSkeleton />
+            ) : (
+              <Suspense fallback={<ProjectCardSkeleton />}>
+                <ProjectCard projectSlug={projectSlug} priority={index === 0} />
+              </Suspense>
+            )}
+          </MainGridCardTransition>
         </Card>
       ))}
     </>
@@ -200,12 +230,7 @@ async function MainGridSkeletonShell({
 }
 
 export async function MainGridBootSkeleton() {
-  return (
-    <MainGridSkeletonShell
-      activeTab="All"
-      layoutPreset={null}
-    />
-  );
+  return <MainGridSkeletonShell activeTab="All" layoutPreset={null} />;
 }
 
 export async function MainGridSkeleton() {

@@ -533,6 +533,10 @@ pre code {
   animation-name: via-blur;
 }
 
+::view-transition-group(.grid-card-morph) {
+  animation-duration: var(--duration-move);
+}
+
 /* Cover morph: contain so square covers aren't cropped while the group resizes */
 ::view-transition-old(.morph),
 ::view-transition-new(.morph) {

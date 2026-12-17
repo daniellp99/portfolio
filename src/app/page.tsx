@@ -1,8 +1,7 @@
 import { Metadata } from "next";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 
 import DirectionalTransition from "@/components/DirectionalTransition";
-import { SlideSuspense } from "@/components/SlideSuspense";
 import {
   MainGrid,
   MainGridBootSkeleton,
@@ -33,9 +32,9 @@ async function HomeGridFromSearchParams({
   await homeSearchParamsCache.parse(searchParams);
 
   return (
-    <SlideSuspense fallback={<MainGridSkeleton />}>
+    <Suspense fallback={<MainGridSkeleton />}>
       <MainGrid />
-    </SlideSuspense>
+    </Suspense>
   );
 }
 
@@ -49,7 +48,13 @@ export default function HomePage(props: { searchParams: PageSearchParams }) {
         aria-label="Portfolio grid"
         className={cn("group/main", GRID_SECTION_CLASS_NAME)}
       >
-        <Suspense fallback={<MainGridBootSkeleton />}>
+        <Suspense
+          fallback={
+            <ViewTransition enter="slide-up" default="none">
+              <MainGridBootSkeleton />
+            </ViewTransition>
+          }
+        >
           <HomeGridFromSearchParams searchParams={props.searchParams} />
         </Suspense>
       </section>
