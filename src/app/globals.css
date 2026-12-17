@@ -535,6 +535,14 @@ pre code {
 
 ::view-transition-group(.grid-card-morph) {
   animation-duration: var(--duration-move);
+  border-radius: calc(var(--radius-4xl) - (--spacing(1)));
+  overflow: clip;
+}
+
+::view-transition-old(.grid-card-morph),
+::view-transition-new(.grid-card-morph) {
+  border-radius: calc(var(--radius-4xl) - (--spacing(1)));
+  overflow: clip;
 }
 
 /* Cover morph: contain so square covers aren't cropped while the group resizes */
