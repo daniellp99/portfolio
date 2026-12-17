@@ -1,7 +1,13 @@
 "use client";
 
 import { useQueryStates } from "nuqs";
-import { startTransition, useOptimistic, type ReactNode } from "react";
+import {
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   getBreakpointFromWidth,
   Layout,
@@ -81,7 +87,9 @@ function usePersistedLayouts({
   persistOptions: GridPersistOptions;
 }): {
   layouts: ResponsiveLayouts;
-  persist: (layout: Layout, width: number, current: ResponsiveLayouts) => void;
+  preset: string | null;
+  activeTab: TabsType;
+  writePreset: (synced: ResponsiveLayouts) => string | null;
 } {
   const isMain = mode === MAIN_GRID_LAYOUT_MODE;
   const [homeState, setHomeState] = useHomeQueryState({
@@ -96,7 +104,7 @@ function usePersistedLayouts({
   const activeTab = (homeState.activeTab ??
     persistOptions.activeTab ??
     "All") as TabsType;
-  const preset = isMain ? homeState.gridLayout : projectState.gridLayout;
+  const preset = (isMain ? homeState.gridLayout : projectState.gridLayout) ?? null;
   const projectSlugs = persistOptions.projectSlugs;
 
   let resolved = ssrLayouts;
@@ -131,22 +139,7 @@ function usePersistedLayouts({
     }
   }
 
-  const persist = (
-    layout: Layout,
-    width: number,
-    current: ResponsiveLayouts,
-  ) => {
-    const breakpoint = getBreakpointFromWidth(
-      GRID_RESPONSIVE_STATIC_PROPS.breakpoints,
-      width,
-    );
-    const cols =
-      GRID_RESPONSIVE_STATIC_PROPS.cols[
-        breakpoint as keyof typeof GRID_RESPONSIVE_STATIC_PROPS.cols
-      ];
-    const policyLayout = applyResizePolicyToLayout(layout, mode, cols);
-    const synced = syncLayoutsForPersistence(policyLayout, breakpoint, current);
-
+  const writePreset = (synced: ResponsiveLayouts) => {
     const defaults =
       isMain && projectSlugs
         ? generateLayouts(activeTab, [...projectSlugs])
@@ -165,9 +158,11 @@ function usePersistedLayouts({
     } else {
       void setProjectState({ gridLayout: nextPreset });
     }
+
+    return nextPreset;
   };
 
-  return { layouts: resolved, persist };
+  return { layouts: resolved, preset, activeTab, writePreset };
 }
 
 function InteractiveGridResponsive({
@@ -183,19 +178,35 @@ function InteractiveGridResponsive({
   width: number;
   persistOptions: GridPersistOptions;
 }) {
-  const { layouts: urlLayouts, persist } = usePersistedLayouts({
-    mode,
-    ssrLayouts,
-    persistOptions,
+  const { layouts: urlLayouts, preset, activeTab, writePreset } =
+    usePersistedLayouts({
+      mode,
+      ssrLayouts,
+      persistOptions,
+    });
+
+  const [layouts, setLayouts] = useState(urlLayouts);
+  const pendingPresetRef = useRef<string | null | undefined>(undefined);
+
+  const adoptUrlLayouts = useEffectEvent(() => {
+    setLayouts(urlLayouts);
   });
 
-  const [optimisticLayouts, addOptimisticLayouts] = useOptimistic(
-    urlLayouts,
-    (state, newLayouts: ResponsiveLayouts) =>
-      mergeCanonicalBreakpoints(state, newLayouts),
-  );
+  useLayoutEffect(() => {
+    const pending = pendingPresetRef.current;
+    if (pending !== undefined) {
+      const pendingMatches =
+        pending === null ? preset === null : preset === pending;
+      if (pendingMatches) {
+        pendingPresetRef.current = undefined;
+        return;
+      }
+      pendingPresetRef.current = undefined;
+    }
+    adoptUrlLayouts();
+  }, [preset, activeTab]);
 
-  const policyLayouts = applyResizePolicyToLayouts(optimisticLayouts, mode);
+  const policyLayouts = applyResizePolicyToLayouts(layouts, mode);
   const rowHeight = rowHeightForContainerWidth(width);
 
   const persistUserLayout = (layout: Layout) => {
@@ -210,16 +221,10 @@ function InteractiveGridResponsive({
         breakpoint as keyof typeof GRID_RESPONSIVE_STATIC_PROPS.cols
       ];
     const policyLayout = applyResizePolicyToLayout(layout, mode, cols);
-    const synced = syncLayoutsForPersistence(
-      policyLayout,
-      breakpoint,
-      optimisticLayouts,
-    );
+    const synced = syncLayoutsForPersistence(policyLayout, breakpoint, layouts);
 
-    startTransition(() => {
-      addOptimisticLayouts(synced);
-      persist(layout, width, optimisticLayouts);
-    });
+    setLayouts(mergeCanonicalBreakpoints(layouts, synced));
+    pendingPresetRef.current = writePreset(synced);
   };
 
   return (
