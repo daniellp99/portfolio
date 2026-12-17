@@ -1,4 +1,5 @@
 import {
+  createLoader,
   createParser,
   createSearchParamsCache,
   parseAsStringLiteral,
@@ -63,10 +64,9 @@ const projectUrlKeys = {
   gridLayout: "layout",
 } as const satisfies UrlKeys<typeof projectParsers>;
 
-export const projectSearchParamsCache = createSearchParamsCache(
-  projectParsers,
-  { urlKeys: projectUrlKeys },
-);
+export const loadProjectSearchParams = createLoader(projectParsers, {
+  urlKeys: projectUrlKeys,
+});
 
 export const homeQueryStateOptions = {
   urlKeys: homeUrlKeys,

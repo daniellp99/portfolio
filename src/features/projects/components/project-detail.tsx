@@ -127,7 +127,13 @@ function ProjectImageGridSkeleton() {
   );
 }
 
-export async function ProjectDetail({ slug }: { slug: string }) {
+export async function ProjectDetail({
+  slug,
+  searchParams,
+}: {
+  slug: string;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const project = await getProjectDetails(slug);
 
   return (
@@ -166,7 +172,11 @@ export async function ProjectDetail({ slug }: { slug: string }) {
           aria-label="Project images"
         >
           <SlideSuspense fallback={<ProjectImageGridSkeleton />}>
-            <ImageGrid slug={slug} images={project.images} />
+            <ImageGrid
+              slug={slug}
+              images={project.images}
+              searchParams={searchParams}
+            />
           </SlideSuspense>
         </section>
       </div>

@@ -10,18 +10,22 @@ import { imageSrcsFromImages } from "@/lib/site/grid";
 import type { Images } from "@/lib/content/display";
 import { IMAGE_GRID_LAYOUT_MODE } from "@/lib/site/constants";
 import { imageGridCardSizes } from "@/lib/site/image-sizes";
-import { projectSearchParamsCache } from "@/lib/site/url-state";
+import { loadProjectSearchParams } from "@/lib/site/url-state";
 import { gridInitialWidthFromHeaders } from "@/lib/site/viewport-from-headers";
 
 export async function ImageGrid({
   images,
+  searchParams,
 }: {
   slug: string | undefined;
   images: Images;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await navigation();
-  const headerList = await headers();
-  const layoutPreset = projectSearchParamsCache.get("gridLayout");
+  const [headerList, { gridLayout: layoutPreset }] = await Promise.all([
+    headers(),
+    loadProjectSearchParams(searchParams),
+  ]);
   const imageSrcs = imageSrcsFromImages(images);
 
   const layouts = getLayouts({
