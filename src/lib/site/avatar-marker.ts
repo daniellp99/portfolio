@@ -1,6 +1,6 @@
 export const AVATAR_MARKER_ROOT_ID = "avatar-marker-root";
 
-const AVATAR_MARKER_SIZE = 44;
+export const AVATAR_MARKER_SIZE = 44;
 const AVATAR_MARKER_DIV_ICON_CLASS = "avatar-marker-div-icon";
 
 export type AvatarMarkerDivIconOptions = {
@@ -15,6 +15,9 @@ function avatarMarkerIconAnchor(size: number): [number, number] {
   return [size / 2, tipY];
 }
 
+export const AVATAR_MARKER_ICON_ANCHOR =
+  avatarMarkerIconAnchor(AVATAR_MARKER_SIZE);
+
 export function getAvatarMarkerDivIconOptions(
   markerRootId: string = AVATAR_MARKER_ROOT_ID,
 ): AvatarMarkerDivIconOptions {
@@ -22,6 +25,6 @@ export function getAvatarMarkerDivIconOptions(
     className: AVATAR_MARKER_DIV_ICON_CLASS,
     html: `<div id="${markerRootId}" class="size-11"></div>`,
     iconSize: [AVATAR_MARKER_SIZE, AVATAR_MARKER_SIZE],
-    iconAnchor: avatarMarkerIconAnchor(AVATAR_MARKER_SIZE),
+    iconAnchor: AVATAR_MARKER_ICON_ANCHOR,
   };
 }

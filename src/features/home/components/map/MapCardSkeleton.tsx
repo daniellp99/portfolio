@@ -1,8 +1,10 @@
 import { MinusIcon, PlusIcon } from "lucide-react";
 import Image from "next/image";
+import type { CSSProperties } from "react";
 
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AVATAR_MARKER_ICON_ANCHOR } from "@/lib/site/avatar-marker";
 import { cn } from "@/lib/utils";
 
 import face1 from "../../../../../public/face-1.webp";
@@ -34,13 +36,20 @@ function InertZoomChrome() {
 }
 
 function DecorativeAvatar() {
+  const [anchorX, anchorY] = AVATAR_MARKER_ICON_ANCHOR;
+  const anchorStyle = {
+    "--map-avatar-anchor-x": `${anchorX}px`,
+    "--map-avatar-anchor-y": `${anchorY}px`,
+  } as CSSProperties;
+
   return (
     <div
-      className="pointer-events-none absolute inset-0 z-10 grid place-items-center"
+      className="pointer-events-none absolute top-[calc(50%-var(--map-avatar-anchor-y))] left-[calc(50%-var(--map-avatar-anchor-x))] z-10 size-11"
       aria-hidden
+      style={anchorStyle}
+      data-map-avatar-slot=""
     >
-      <div className="relative grid size-11 place-items-center p-0.5">
-        <div className="absolute inset-0 -rotate-45 rounded-teardrop border border-foreground bg-foreground" />
+      <div className="relative grid size-11 place-items-center p-0.5 before:absolute before:inset-0 before:-z-10 before:-rotate-45 before:rounded-teardrop before:border before:border-foreground before:bg-foreground before:content-['']">
         <Image
           src={face1}
           alt=""
