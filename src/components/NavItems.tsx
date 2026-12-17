@@ -1,6 +1,5 @@
 "use client";
 
-import { useQueryStates } from "nuqs";
 import { useActionState, useTransition, type FormEvent } from "react";
 
 import { FieldError } from "@/components/ui/field";
@@ -11,11 +10,11 @@ import {
   switchMainGridTabFormAction,
   type MainGridTabFormState,
 } from "@/features/home/home-actions";
+import { useHomeQueryState } from "@/hooks/use-home-query-state";
 import { capture } from "@/lib/analytics";
 import { formDataFromSubmit } from "@/lib/form/submit-data";
 import { MAIN_GRID_TABPANEL_ID } from "@/lib/site/constants";
 import { tabs, tabsTypeSchema, type TabsType } from "@/lib/site/tabs";
-import { homeParsers, homeQueryStateOptions } from "@/lib/site/url-state";
 
 function mainGridTabId(tabId: TabsType) {
   return `main-grid-tab-${tabId}`;
@@ -27,10 +26,8 @@ function mainGridTabLabelId(tabId: TabsType) {
 
 export default function NavItemsClient() {
   const [, startTransition] = useTransition();
-  const [homeState, setHomeState] = useQueryStates(homeParsers, {
-    ...homeQueryStateOptions,
+  const [homeState, setHomeState] = useHomeQueryState({
     history: "push",
-    shallow: true,
     startTransition,
   });
 

@@ -3,7 +3,6 @@
 import { formatInTimeZone } from "date-fns-tz";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useQueryStates } from "nuqs";
 import {
   addTransitionType,
   useActionState,
@@ -13,6 +12,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
+import { useHomeQueryState } from "@/hooks/use-home-query-state";
 import { capture } from "@/lib/analytics";
 import { formDataFromSubmit } from "@/lib/form/submit-data";
 
@@ -28,7 +28,6 @@ import {
   type ContributionsMonthFormState,
 } from "@/features/contributions/lib/contributions-month";
 import { CONTRIBUTIONS_TZ } from "@/lib/site/constants";
-import { homeParsers, homeQueryStateOptions } from "@/lib/site/url-state";
 
 export function ContributionsMonthCalendar({
   initialState,
@@ -39,10 +38,8 @@ export function ContributionsMonthCalendar({
 }) {
   const router = useRouter();
   const [, startTransition] = useTransition();
-  const [homeState, setHomeState] = useQueryStates(homeParsers, {
-    ...homeQueryStateOptions,
+  const [homeState, setHomeState] = useHomeQueryState({
     history: "push",
-    shallow: true,
     startTransition,
   });
 

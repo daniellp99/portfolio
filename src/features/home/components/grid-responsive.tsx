@@ -9,6 +9,7 @@ import {
   type ResponsiveLayouts,
 } from "react-grid-layout";
 
+import { useHomeQueryState } from "@/hooks/use-home-query-state";
 import { capture } from "@/lib/analytics";
 import {
   IMAGE_GRID_LAYOUT_MODE,
@@ -30,8 +31,6 @@ import {
 } from "@/lib/site/grid";
 import type { TabsType } from "@/lib/site/tabs";
 import {
-  homeParsers,
-  homeQueryStateOptions,
   projectParsers,
   projectQueryStateOptions,
 } from "@/lib/site/url-state";
@@ -85,10 +84,8 @@ function usePersistedLayouts({
   persist: (layout: Layout, width: number, current: ResponsiveLayouts) => void;
 } {
   const isMain = mode === MAIN_GRID_LAYOUT_MODE;
-  const [homeState, setHomeState] = useQueryStates(homeParsers, {
-    ...homeQueryStateOptions,
+  const [homeState, setHomeState] = useHomeQueryState({
     history: "replace",
-    shallow: true,
   });
   const [projectState, setProjectState] = useQueryStates(projectParsers, {
     ...projectQueryStateOptions,
