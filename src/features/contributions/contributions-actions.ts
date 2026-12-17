@@ -3,11 +3,12 @@
 import { updateTag } from "next/cache";
 
 import {
-  buildContributionsMonthFormState,
   contributionsMonthCacheTag,
+  contributionsMonthFormError,
   getCurrentContributionsYearMonth,
   isCurrentContributionsMonth,
   stepContributionsMonthFormState,
+  type ContributionsMonthFormState,
 } from "@/features/contributions/lib/contributions-month";
 import { getOwnerData } from "@/features/owner/owner-queries";
 import { contributionsMonthIntentSchema } from "@/lib/schemas/contributions-month";
@@ -40,39 +41,29 @@ export async function refreshContributionsMonthCache({
 }
 
 export async function changeContributionsMonthFormAction(
+  prevState: ContributionsMonthFormState,
   formData: FormData,
-): Promise<void> {
+): Promise<ContributionsMonthFormState> {
   const intent = contributionsMonthIntentSchema.safeParse(
     formData.get("intent"),
   );
   if (!intent.success) {
-    return redirectWithHomeSearchParams({});
+    return contributionsMonthFormError(
+      prevState,
+      "Choose a valid month direction.",
+    );
   }
 
-  const year = Number(formData.get("year"));
-  const month = Number(formData.get("month"));
-  if (
-    !Number.isInteger(year) ||
-    !Number.isInteger(month) ||
-    month < 1 ||
-    month > 12
-  ) {
-    return redirectWithHomeSearchParams({});
-  }
-
-  const owner = getOwnerData();
-  const currentState = buildContributionsMonthFormState(
-    owner.journeyStartAt,
-    year,
-    month,
-  );
   const nextState = stepContributionsMonthFormState(
-    currentState,
+    prevState,
     intent.data,
-    owner.journeyStartAt,
+    getOwnerData().journeyStartAt,
   );
   if (!nextState) {
-    return redirectWithHomeSearchParams({});
+    return contributionsMonthFormError(
+      prevState,
+      "That month is outside the available range.",
+    );
   }
 
   await refreshContributionsMonthCache({

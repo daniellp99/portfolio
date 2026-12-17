@@ -1,20 +1,18 @@
 "use client";
 
-import { useQueryStates } from "nuqs";
-import {
-  startTransition,
-  useOptimistic,
-  useRef,
-  type FormEvent,
-} from "react";
+import { useSearchParams } from "next/navigation";
+import { startTransition, useActionState, useOptimistic } from "react";
 
+import { FieldError } from "@/components/ui/field";
 import { PillTabs } from "@/components/ui/pill-tabs-group";
 
-import { switchMainGridTabFormAction } from "@/features/home/home-actions";
+import {
+  switchMainGridTabFormAction,
+  type MainGridTabFormState,
+} from "@/features/home/home-actions";
 import { capture } from "@/lib/analytics";
 import { MAIN_GRID_TABPANEL_ID } from "@/lib/site/constants";
 import { tabs, tabsTypeSchema, type TabsType } from "@/lib/site/tabs";
-import { homeParsers, homeQueryStateOptions } from "@/lib/site/url-state";
 
 function mainGridTabId(tabId: TabsType) {
   return `main-grid-tab-${tabId}`;
@@ -24,70 +22,58 @@ function mainGridTabLabelId(tabId: TabsType) {
   return `${mainGridTabId(tabId)}-label`;
 }
 
-export default function NavItemsClient({
-  initialTab,
-}: {
-  initialTab: TabsType;
-}) {
-  const [{ activeTab }, setHomeState] = useQueryStates(homeParsers, {
-    ...homeQueryStateOptions,
-    history: "push",
-    shallow: false,
-  });
-  const liveTab = activeTab ?? initialTab;
-  const [optimisticTab, setOptimisticTab] = useOptimistic(liveTab);
-  const isPending = optimisticTab !== liveTab;
-  const skipSubmitForTab = useRef<TabsType | null>(null);
+function tabFromSearchParams(searchParams: URLSearchParams): TabsType {
+  const parsed = tabsTypeSchema.safeParse(searchParams.get("tab"));
+  return parsed.success ? parsed.data : "All";
+}
 
-  function commitTab(tab: TabsType) {
-    if (tab === optimisticTab) return;
+export default function NavItemsClient() {
+  const searchParams = useSearchParams();
+  const urlTab = tabFromSearchParams(searchParams);
+  const urlState: MainGridTabFormState = {
+    status: "ok",
+    activeTab: urlTab,
+  };
 
-    capture("grid_tab_switched", { tab });
-
-    startTransition(() => {
-      setOptimisticTab(tab);
-      void setHomeState({
-        activeTab: tab,
-        gridLayout: null,
-      });
-    });
-  }
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const submitter = (event.nativeEvent as SubmitEvent).submitter;
-    const tabValue =
-      submitter instanceof HTMLButtonElement ? submitter.value : null;
-    const parsed = tabsTypeSchema.safeParse(tabValue);
-    if (!parsed.success) return;
-
-    if (skipSubmitForTab.current === parsed.data) {
-      skipSubmitForTab.current = null;
-      return;
-    }
-
-    commitTab(parsed.data);
-  }
+  const [state, formAction, isPending] = useActionState(
+    switchMainGridTabFormAction,
+    urlState,
+  );
+  const [optimisticState, setOptimisticState] = useOptimistic(
+    state.status === "error" ? state : urlState,
+    (_current, next: MainGridTabFormState) => next,
+  );
 
   function handleValueChange(value: string) {
     const parsed = tabsTypeSchema.safeParse(value);
     if (!parsed.success) return;
-    if (parsed.data === optimisticTab) return;
+    if (parsed.data === optimisticState.activeTab) return;
 
-    skipSubmitForTab.current = parsed.data;
-    commitTab(parsed.data);
+    capture("grid_tab_switched", { tab: parsed.data });
+    startTransition(() => {
+      setOptimisticState({ status: "ok", activeTab: parsed.data });
+    });
   }
+
+  const error =
+    state.status === "error"
+      ? state.error
+      : optimisticState.status === "error"
+        ? optimisticState.error
+        : null;
 
   return (
     <form
-      action={switchMainGridTabFormAction}
-      onSubmit={handleSubmit}
+      action={formAction}
       aria-label="Switch main grid view"
-      data-active-tab={optimisticTab}
+      data-active-tab={optimisticState.activeTab}
       aria-busy={isPending || undefined}
       data-pending={isPending || undefined}
     >
-      <PillTabs.Root value={optimisticTab} onValueChange={handleValueChange}>
+      <PillTabs.Root
+        value={optimisticState.activeTab}
+        onValueChange={handleValueChange}
+      >
         <PillTabs.List size="default" aria-label="Main grid views">
           {tabs.map((tabId) => (
             <PillTabs.Item
@@ -109,6 +95,7 @@ export default function NavItemsClient({
           ))}
         </PillTabs.List>
       </PillTabs.Root>
+      <FieldError className="sr-only">{error}</FieldError>
     </form>
   );
 }

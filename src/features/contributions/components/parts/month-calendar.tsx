@@ -2,31 +2,24 @@
 
 import { formatInTimeZone } from "date-fns-tz";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { useQueryStates } from "nuqs";
 import {
   addTransitionType,
   startTransition,
+  useActionState,
   useOptimistic,
-  type FormEvent,
 } from "react";
 
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
 import { capture } from "@/lib/analytics";
 
-import {
-  changeContributionsMonthFormAction,
-  refreshContributionsMonthCache,
-} from "@/features/contributions/contributions-actions";
+import { changeContributionsMonthFormAction } from "@/features/contributions/contributions-actions";
 import { getMonthStartInZone } from "@/features/contributions/lib/calendar-projection";
 import {
-  buildContributionsMonthFormState,
-  getCurrentContributionsYearMonth,
   stepContributionsMonthFormState,
   type ContributionsMonthFormState,
 } from "@/features/contributions/lib/contributions-month";
-import { contributionsMonthIntentSchema } from "@/lib/schemas/contributions-month";
 import { CONTRIBUTIONS_TZ } from "@/lib/site/constants";
-import { homeParsers, homeQueryStateOptions } from "@/lib/site/url-state";
 
 export function ContributionsMonthCalendar({
   initialState,
@@ -35,74 +28,38 @@ export function ContributionsMonthCalendar({
   initialState: ContributionsMonthFormState;
   journeyStartAt: string;
 }) {
-  const [{ contributionsMonth }, setHomeState] = useQueryStates(homeParsers, {
-    ...homeQueryStateOptions,
-    history: "push",
-    shallow: false,
-  });
+  const [state, formAction, isPending] = useActionState(
+    changeContributionsMonthFormAction,
+    initialState,
+  );
+  const [optimisticState, setOptimisticState] = useOptimistic(
+    state,
+    (_current, next: ContributionsMonthFormState) => next,
+  );
 
-  const baseline =
-    contributionsMonth !== null
-      ? buildContributionsMonthFormState(
-          journeyStartAt,
-          contributionsMonth.year,
-          contributionsMonth.month,
-        )
-      : initialState;
+  function previewIntent(intent: "prev" | "next") {
+    const next = stepContributionsMonthFormState(
+      optimisticState,
+      intent,
+      journeyStartAt,
+    );
+    if (!next) return;
 
-  const [optimisticState, setOptimisticState] = useOptimistic(baseline);
-  const isPending =
-    optimisticState.year !== baseline.year ||
-    optimisticState.month !== baseline.month;
-
-  function commitMonth(
-    next: ContributionsMonthFormState,
-    intent: "prev" | "next",
-  ) {
     capture("contributions_month_changed", {
       year: next.year,
       month: next.month,
       direction: intent,
     });
 
-    const current = getCurrentContributionsYearMonth();
-    const isCurrent =
-      next.year === current.year && next.month === current.month;
-
     startTransition(() => {
-      setOptimisticState(next);
       addTransitionType(intent === "next" ? "nav-forward" : "nav-back");
-      void setHomeState({
-        contributionsMonth: isCurrent
-          ? null
-          : { year: next.year, month: next.month },
-      }).then(() => {
-        void refreshContributionsMonthCache({
-          year: next.year,
-          month: next.month,
-        });
-      });
+      setOptimisticState(next);
     });
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const submitter = (event.nativeEvent as SubmitEvent).submitter;
-    const intentValue =
-      submitter instanceof HTMLButtonElement ? submitter.value : null;
-    const parsed = contributionsMonthIntentSchema.safeParse(intentValue);
-    if (!parsed.success) return;
-
-    const next = stepContributionsMonthFormState(
-      optimisticState,
-      parsed.data,
-      journeyStartAt,
-    );
-    if (!next) return;
-    commitMonth(next, parsed.data);
-  }
-
   const { year, month, caption, canGoPrev, canGoNext } = optimisticState;
+  const error =
+    optimisticState.status === "error" ? optimisticState.error : null;
   const monthStart = getMonthStartInZone(year, month, CONTRIBUTIONS_TZ);
   const monthShort = formatInTimeZone(monthStart, CONTRIBUTIONS_TZ, "MMM");
   const yearLabel = formatInTimeZone(monthStart, CONTRIBUTIONS_TZ, "yyyy");
@@ -110,15 +67,12 @@ export function ContributionsMonthCalendar({
 
   return (
     <form
-      action={changeContributionsMonthFormAction}
-      onSubmit={handleSubmit}
+      action={formAction}
       aria-label="Change contributions month"
       aria-busy={isPending || undefined}
       data-pending={isPending || undefined}
       className="cancelDrag group/calendar flex h-10 items-center rounded-full bg-input px-1"
     >
-      <input type="hidden" name="year" value={year} />
-      <input type="hidden" name="month" value={month} />
       <Button
         type="submit"
         name="intent"
@@ -127,6 +81,7 @@ export function ContributionsMonthCalendar({
         size="icon"
         disabled={!canGoPrev}
         aria-label="Go to the previous month"
+        onClick={() => previewIntent("prev")}
       >
         <ChevronLeftIcon className="size-5" aria-hidden="true" />
       </Button>
@@ -158,9 +113,11 @@ export function ContributionsMonthCalendar({
         size="icon"
         disabled={!canGoNext}
         aria-label="Go to the next month"
+        onClick={() => previewIntent("next")}
       >
         <ChevronRightIcon className="size-5" aria-hidden="true" />
       </Button>
+      <FieldError className="sr-only">{error}</FieldError>
     </form>
   );
 }

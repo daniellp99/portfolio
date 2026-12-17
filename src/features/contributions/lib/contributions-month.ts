@@ -183,6 +183,21 @@ export type ContributionsMonthFormState =
   | (ContributionsMonthFormFields & { status: "ok" })
   | (ContributionsMonthFormFields & { status: "error"; error: string });
 
+export function contributionsMonthFormError(
+  prevState: ContributionsMonthFormState,
+  error: string,
+): ContributionsMonthFormState {
+  return {
+    status: "error",
+    year: prevState.year,
+    month: prevState.month,
+    caption: prevState.caption,
+    canGoPrev: prevState.canGoPrev,
+    canGoNext: prevState.canGoNext,
+    error,
+  };
+}
+
 export function stepContributionsMonthFormState(
   prevState: ContributionsMonthFormState,
   intent: "prev" | "next",
