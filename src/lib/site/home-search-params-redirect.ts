@@ -26,21 +26,9 @@ async function getHomeSearchParamsRedirectBase(): Promise<string> {
   }
 }
 
-async function isDocumentFormActionRequest(): Promise<boolean> {
-  const headerList = await headers();
-  return headerList.get("sec-fetch-dest") === "document";
-}
-
-async function redirectWithHomeSearchParams(
+export async function redirectWithHomeSearchParams(
   updates: HomeSearchParamUpdates,
 ): Promise<never> {
   const base = await getHomeSearchParamsRedirectBase();
   redirect(serializeHomeSearchParams(base, updates) as Route);
-}
-
-export async function redirectHomeSearchParamsForDocumentPost(
-  updates: HomeSearchParamUpdates,
-): Promise<void> {
-  if (!(await isDocumentFormActionRequest())) return;
-  await redirectWithHomeSearchParams(updates);
 }

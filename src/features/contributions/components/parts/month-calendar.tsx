@@ -9,13 +9,17 @@ import {
   useActionState,
   useOptimistic,
   useTransition,
+  type FormEvent,
 } from "react";
 
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { capture } from "@/lib/analytics";
 
-import { changeContributionsMonthFormAction } from "@/features/contributions/contributions-actions";
+import {
+  changeContributionsMonthDocumentAction,
+  changeContributionsMonthFormAction,
+} from "@/features/contributions/contributions-actions";
 import { getMonthStartInZone } from "@/features/contributions/lib/calendar-projection";
 import {
   getCurrentContributionsYearMonth,
@@ -24,6 +28,14 @@ import {
 } from "@/features/contributions/lib/contributions-month";
 import { CONTRIBUTIONS_TZ } from "@/lib/site/constants";
 import { homeParsers, homeQueryStateOptions } from "@/lib/site/url-state";
+
+function formDataFromSubmit(event: FormEvent<HTMLFormElement>) {
+  const submitter = (event.nativeEvent as SubmitEvent).submitter;
+  return new FormData(
+    event.currentTarget,
+    submitter instanceof HTMLElement ? submitter : null,
+  );
+}
 
 export function ContributionsMonthCalendar({
   initialState,
@@ -85,6 +97,11 @@ export function ContributionsMonthCalendar({
     formAction(formData);
   }
 
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    submitAction(formDataFromSubmit(event));
+  }
+
   const { year, month, caption, canGoPrev, canGoNext } = optimisticState;
   const error =
     optimisticState.status === "error" ? optimisticState.error : null;
@@ -95,12 +112,15 @@ export function ContributionsMonthCalendar({
 
   return (
     <form
-      action={submitAction}
+      action={changeContributionsMonthDocumentAction}
+      onSubmit={handleSubmit}
       aria-label="Change contributions month"
       aria-busy={isPending || undefined}
       data-pending={isPending || undefined}
       className="cancelDrag group/calendar flex h-10 items-center rounded-full bg-input px-1"
     >
+      <input type="hidden" name="year" value={year} />
+      <input type="hidden" name="month" value={month} />
       <Button
         type="submit"
         name="intent"

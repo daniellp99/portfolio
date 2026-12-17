@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache";
 
 import {
+  buildContributionsMonthFormState,
   contributionsMonthCacheTag,
   contributionsMonthFormError,
   getCurrentContributionsYearMonth,
@@ -13,7 +14,7 @@ import {
 import { getOwnerData } from "@/features/owner/owner-queries";
 import { contributionsMonthIntentSchema } from "@/lib/schemas/contributions-month";
 import { CONTRIBUTIONS_TZ } from "@/lib/site/constants";
-import { redirectHomeSearchParamsForDocumentPost } from "@/lib/site/home-search-params-redirect";
+import { redirectWithHomeSearchParams } from "@/lib/site/home-search-params-redirect";
 
 export async function refreshContributionsMonthCache({
   year,
@@ -38,6 +39,20 @@ export async function refreshContributionsMonthCache({
   if (isCurrentContributionsMonth(year, month, CONTRIBUTIONS_TZ)) {
     updateTag(contributionsMonthCacheTag(login, year, month, CONTRIBUTIONS_TZ));
   }
+}
+
+function contributionsMonthRedirectUpdates(nextState: {
+  year: number;
+  month: number;
+}) {
+  const current = getCurrentContributionsYearMonth();
+  const isCurrent =
+    nextState.year === current.year && nextState.month === current.month;
+  return {
+    contributionsMonth: isCurrent
+      ? null
+      : { year: nextState.year, month: nextState.month },
+  };
 }
 
 export async function changeContributionsMonthFormAction(
@@ -71,15 +86,51 @@ export async function changeContributionsMonthFormAction(
     month: nextState.month,
   });
 
-  const current = getCurrentContributionsYearMonth();
-  const isCurrent =
-    nextState.year === current.year && nextState.month === current.month;
+  return nextState;
+}
 
-  await redirectHomeSearchParamsForDocumentPost({
-    contributionsMonth: isCurrent
-      ? null
-      : { year: nextState.year, month: nextState.month },
+export async function changeContributionsMonthDocumentAction(
+  formData: FormData,
+): Promise<never> {
+  const intent = contributionsMonthIntentSchema.safeParse(
+    formData.get("intent"),
+  );
+  const year = Number(formData.get("year"));
+  const month = Number(formData.get("month"));
+  const journeyStartAt = getOwnerData().journeyStartAt;
+
+  if (
+    !intent.success ||
+    !Number.isInteger(year) ||
+    !Number.isInteger(month) ||
+    month < 1 ||
+    month > 12
+  ) {
+    return redirectWithHomeSearchParams({});
+  }
+
+  const prevState = buildContributionsMonthFormState(
+    journeyStartAt,
+    year,
+    month,
+  );
+  const nextState = stepContributionsMonthFormState(
+    prevState,
+    intent.data,
+    journeyStartAt,
+  );
+  if (!nextState) {
+    return redirectWithHomeSearchParams({
+      contributionsMonth: { year, month },
+    });
+  }
+
+  await refreshContributionsMonthCache({
+    year: nextState.year,
+    month: nextState.month,
   });
 
-  return nextState;
+  return redirectWithHomeSearchParams(
+    contributionsMonthRedirectUpdates(nextState),
+  );
 }

@@ -1,6 +1,6 @@
 "use server";
 
-import { redirectHomeSearchParamsForDocumentPost } from "@/lib/site/home-search-params-redirect";
+import { redirectWithHomeSearchParams } from "@/lib/site/home-search-params-redirect";
 import { tabsTypeSchema, type TabsType } from "@/lib/site/tabs";
 
 export type MainGridTabFormState =
@@ -20,15 +20,19 @@ export async function switchMainGridTabFormAction(
     };
   }
 
-  const tab = parsed.data;
-  if (tab === prevState.activeTab) {
-    return { status: "ok", activeTab: tab };
+  return { status: "ok", activeTab: parsed.data };
+}
+
+export async function switchMainGridTabDocumentAction(
+  formData: FormData,
+): Promise<never> {
+  const parsed = tabsTypeSchema.safeParse(formData.get("tab"));
+  if (!parsed.success) {
+    return redirectWithHomeSearchParams({});
   }
 
-  await redirectHomeSearchParamsForDocumentPost({
-    activeTab: tab,
+  return redirectWithHomeSearchParams({
+    activeTab: parsed.data,
     gridLayout: null,
   });
-
-  return { status: "ok", activeTab: tab };
 }

@@ -1,12 +1,18 @@
 "use client";
 
 import { useQueryStates } from "nuqs";
-import { useActionState, useOptimistic, useTransition } from "react";
+import {
+  useActionState,
+  useOptimistic,
+  useTransition,
+  type FormEvent,
+} from "react";
 
 import { FieldError } from "@/components/ui/field";
 import { PillTabs } from "@/components/ui/pill-tabs-group";
 
 import {
+  switchMainGridTabDocumentAction,
   switchMainGridTabFormAction,
   type MainGridTabFormState,
 } from "@/features/home/home-actions";
@@ -21,6 +27,14 @@ function mainGridTabId(tabId: TabsType) {
 
 function mainGridTabLabelId(tabId: TabsType) {
   return `${mainGridTabId(tabId)}-label`;
+}
+
+function formDataFromSubmit(event: FormEvent<HTMLFormElement>) {
+  const submitter = (event.nativeEvent as SubmitEvent).submitter;
+  return new FormData(
+    event.currentTarget,
+    submitter instanceof HTMLElement ? submitter : null,
+  );
 }
 
 export default function NavItemsClient() {
@@ -59,6 +73,11 @@ export default function NavItemsClient() {
     formAction(formData);
   }
 
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    submitAction(formDataFromSubmit(event));
+  }
+
   const error =
     state.status === "error"
       ? state.error
@@ -68,7 +87,8 @@ export default function NavItemsClient() {
 
   return (
     <form
-      action={submitAction}
+      action={switchMainGridTabDocumentAction}
+      onSubmit={handleSubmit}
       aria-label="Switch main grid view"
       data-active-tab={optimisticState.activeTab}
       aria-busy={isPending || undefined}

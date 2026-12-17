@@ -107,6 +107,35 @@ function syncIndicator(
   indicator.style.height = `${active.clientHeight}px`;
 }
 
+function setIndicatorTransitionEnabled(
+  indicator: HTMLElement,
+  enabled: boolean,
+) {
+  indicator.style.transition = enabled ? "" : "none";
+}
+
+function syncIndicatorForViewTransition(
+  list: HTMLElement,
+  indicator: HTMLElement,
+  activeValue: string | undefined,
+) {
+  const activeVt = document.activeViewTransition;
+  if (!activeVt) {
+    setIndicatorTransitionEnabled(indicator, true);
+    syncIndicator(list, indicator, activeValue);
+    return;
+  }
+
+  setIndicatorTransitionEnabled(indicator, false);
+  syncIndicator(list, indicator, activeValue);
+  void activeVt.finished.finally(() => {
+    if (indicator.isConnected) {
+      setIndicatorTransitionEnabled(indicator, true);
+      syncIndicator(list, indicator, activeValue);
+    }
+  });
+}
+
 function PillTabsList({
   size = "default",
   className,
@@ -122,7 +151,8 @@ function PillTabsList({
     const indicator = indicatorRef.current;
     if (!list || !indicator) return;
 
-    const update = () => syncIndicator(list, indicator, activeValue);
+    const update = () =>
+      syncIndicatorForViewTransition(list, indicator, activeValue);
     update();
 
     const observer = new ResizeObserver(update);
@@ -145,7 +175,7 @@ function PillTabsList({
           ref={indicatorRef}
           aria-hidden="true"
           hidden
-          className="pill-tabs-indicator pointer-events-none absolute top-0 left-0 z-0 rounded-4xl bg-foreground transition-[transform,width,height] [transition-duration:var(--duration-spring)] [transition-timing-function:var(--ease-spring)] motion-reduce:transition-none!"
+          className="pill-tabs-indicator pointer-events-none absolute top-0 left-0 z-0 rounded-4xl bg-foreground transition-[transform,width,height] [transition-duration:var(--duration-spring)] [transition-timing-function:var(--ease-spring)] motion-reduce:transition-none! [view-transition-name:none]"
         />
         {children}
       </TabsList>
