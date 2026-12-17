@@ -1,11 +1,7 @@
 import { Metadata } from "next";
 
-import { Skeleton } from "@/components/ui/skeleton";
-
 import DirectionalTransition from "@/components/DirectionalTransition";
 import { SlideSuspense } from "@/components/SlideSuspense";
-import { NavBar } from "@/components/nav-bar";
-import { NavItems } from "@/features/home/components/nav-items";
 import {
   MainGrid,
   MainGridSkeleton,
@@ -24,21 +20,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildHomeMetadata(ownerData);
 }
 
-function NavItemsSkeleton() {
-  return <Skeleton variant="pill" className="h-12 w-68.25" />;
-}
-
 export default function HomePage(props: { searchParams: PageSearchParams }) {
-  const contactEmail = getOwnerData().email;
-
   return (
     <DirectionalTransition>
       <HomeJsonLd />
-      <NavBar contactEmail={contactEmail}>
-        <SlideSuspense fallback={<NavItemsSkeleton />}>
-          <NavItems searchParams={props.searchParams} />
-        </SlideSuspense>
-      </NavBar>
       <section
         id={MAIN_GRID_TABPANEL_ID}
         role="tabpanel"
