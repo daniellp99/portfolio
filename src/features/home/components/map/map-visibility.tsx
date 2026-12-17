@@ -8,6 +8,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { setMapRenderActiveSnapshot } from "@/features/home/components/map/map-render-active";
+
 type ContentVisibilityAutoStateChangeEvent = Event & {
   skipped: boolean;
 };
@@ -18,6 +20,7 @@ type GateFlags = {
 };
 
 const flagsByHost = new WeakMap<HTMLElement, GateFlags>();
+let pageVisible = true;
 
 function getFlags(host: HTMLElement): GateFlags {
   let flags = flagsByHost.get(host);
@@ -36,10 +39,25 @@ function supportsContentVisibility(): boolean {
   );
 }
 
+function computeRenderActive(host: HTMLElement | null): boolean {
+  if (!host) {
+    return true;
+  }
+  if (typeof document !== "undefined") {
+    pageVisible = document.visibilityState === "visible";
+  }
+  if (!pageVisible) {
+    return false;
+  }
+  const { skipped, intersecting } = getFlags(host);
+  return !skipped && intersecting;
+}
+
 function subscribeMapGate(host: HTMLElement, onStoreChange: () => void) {
   const flags = getFlags(host);
 
   const onVisibility = () => {
+    pageVisible = document.visibilityState === "visible";
     onStoreChange();
   };
   document.addEventListener("visibilitychange", onVisibility);
@@ -81,14 +99,9 @@ function subscribeMapGate(host: HTMLElement, onStoreChange: () => void) {
 }
 
 function isRenderActive(host: HTMLElement | null): boolean {
-  if (!host) {
-    return true;
-  }
-  if (document.visibilityState !== "visible") {
-    return false;
-  }
-  const { skipped, intersecting } = getFlags(host);
-  return !skipped && intersecting;
+  const active = computeRenderActive(host);
+  setMapRenderActiveSnapshot(active);
+  return active;
 }
 
 function useMapRenderActive(host: HTMLElement | null): boolean {

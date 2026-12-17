@@ -15,9 +15,18 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { useMap } from "react-leaflet";
+import { useMap, useMapEvents } from "react-leaflet";
 
-import { DEFAULT_CENTER, DEFAULT_ZOOM } from "@/lib/site/constants";
+import { useMapVisibility } from "@/features/home/components/map/map-visibility";
+import {
+  pauseMapLibreMaps,
+  resumeMapLibreMaps,
+} from "@/features/home/components/map/map-libre";
+import {
+  getMapViewSnapshot,
+  setMapViewSnapshot,
+} from "@/features/home/components/map/map-view-store";
+import { DEFAULT_CENTER } from "@/lib/site/constants";
 
 type LeafletHost = HTMLDivElement & { _leaflet_id?: number };
 
@@ -81,6 +90,49 @@ function MapResizeSync() {
   return null;
 }
 
+function MapViewSync() {
+  const map = useMap();
+
+  useMapEvents({
+    zoomend() {
+      const center = map.getCenter();
+      setMapViewSnapshot({
+        center: [center.lat, center.lng],
+        zoom: map.getZoom(),
+      });
+    },
+    moveend() {
+      const center = map.getCenter();
+      setMapViewSnapshot({
+        center: [center.lat, center.lng],
+        zoom: map.getZoom(),
+      });
+    },
+  });
+
+  return null;
+}
+
+function MapPauseSync() {
+  const map = useMap();
+  const renderActive = useMapVisibility();
+
+  const syncPause = useEffectEvent((active: boolean) => {
+    if (active) {
+      resumeMapLibreMaps(map);
+      map.panTo(DEFAULT_CENTER, { animate: false });
+      return;
+    }
+    pauseMapLibreMaps(map);
+  });
+
+  useLayoutEffect(() => {
+    syncPause(renderActive);
+  }, [map, renderActive]);
+
+  return null;
+}
+
 export default function MapRoot({ children }: { children: ReactNode }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [store] = useState(createMapContextStore);
@@ -108,7 +160,8 @@ export default function MapRoot({ children }: { children: ReactNode }) {
       zoomSnap: 0.01,
       maxZoom: 16,
     });
-    map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+    const view = getMapViewSnapshot();
+    map.setView(view.center, view.zoom);
     store.set(createLeafletContext(map));
 
     return () => {
@@ -127,6 +180,8 @@ export default function MapRoot({ children }: { children: ReactNode }) {
       {context ? (
         <LeafletContext value={context}>
           <MapResizeSync />
+          <MapViewSync />
+          <MapPauseSync />
           {children}
         </LeafletContext>
       ) : null}

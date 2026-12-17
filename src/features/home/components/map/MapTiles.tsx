@@ -14,6 +14,9 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
+import { pauseMapLibreMap } from "@/features/home/components/map/map-libre";
+import { getMapRenderActiveSnapshot } from "@/features/home/components/map/map-render-active";
+
 const OPENFREEMAP_STYLES = {
   light: "https://tiles.openfreemap.org/styles/positron",
   dark: "https://tiles.openfreemap.org/styles/dark",
@@ -72,6 +75,12 @@ function attachMapLibreLayer(
       attributionControl: false,
     });
     map.addLayer(layer);
+
+    if (!getMapRenderActiveSnapshot()) {
+      try {
+        pauseMapLibreMap(layer.getMaplibreMap());
+      } catch {}
+    }
 
     const mlContainer = layer.getContainer();
     if (mlContainer.parentNode !== host) {
