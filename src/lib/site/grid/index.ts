@@ -4,17 +4,18 @@ export {
   gridSectionInitialWidth,
 } from "./config";
 export {
-  compactForCookie,
-  cookieValueWithinLimit,
-  expandFromCookie,
   imageSrcsFromImages,
   mainGridAllowedLayoutIds,
   mergeCanonicalBreakpoints,
-  normalizeLayoutsFromCookie,
+  normalizeLayouts,
   syncLayoutsForPersistence,
-  type LayoutPersistenceOptions,
 } from "./cookie";
 export { generateImageLayouts, generateLayouts } from "./defaults";
+export {
+  decodeLayoutPreset,
+  encodeLayoutPreset,
+  layoutPresetEqualsDefault,
+} from "./layout-preset";
 export {
   applyResizePolicyToLayout,
   applyResizePolicyToLayouts,

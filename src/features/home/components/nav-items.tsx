@@ -1,15 +1,17 @@
-import { cookies } from "next/headers";
+import { Suspense } from "react";
 
-import NavItemsClient from "@/components/NavItems";
-import type { MainGridTabFormState } from "@/features/home/home-actions";
-import { getActiveTab } from "@/lib/site/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
 
-export async function NavItems() {
-  const cookieStore = await cookies();
-  const initialState: MainGridTabFormState = {
-    status: "ok",
-    activeTab: getActiveTab(cookieStore),
-  };
+import { NavItemsClient } from "@/features/home/components/nav-items-client";
 
-  return <NavItemsClient initialState={initialState} />;
+export function NavItemsSkeleton() {
+  return <Skeleton variant="pill" className="h-12 w-68.25" />;
+}
+
+export function NavItems() {
+  return (
+    <Suspense fallback={<NavItemsSkeleton />}>
+      <NavItemsClient />
+    </Suspense>
+  );
 }

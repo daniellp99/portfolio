@@ -8,10 +8,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { Contributions } from "@/features/contributions/components/contributions";
-import {
-  buildContributionsMonthFormState,
-  contributionsMonthCacheKey,
-} from "@/features/contributions/lib/contributions-month";
+import { contributionsMonthCacheKey } from "@/features/contributions/lib/contributions-month";
 import { getOwnerData } from "@/features/owner/owner-queries";
 import type { GithubContributionMonthResponse } from "@/lib/schemas/github-contributions";
 
@@ -35,11 +32,6 @@ export function ContributionsCard({
     );
   }
 
-  const monthFormInitialState = buildContributionsMonthFormState(
-    ownerData.journeyStartAt,
-    year,
-    month,
-  );
   const cacheKey = contributionsMonthCacheKey(year, month);
 
   return (
@@ -53,7 +45,8 @@ export function ContributionsCard({
         <CardFooter className="peer/contribution-calendar order-3 items-end justify-between px-2 pb-2">
           <Contributions.OpenProfileLink login={login} />
           <Contributions.MonthCalendar
-            initialState={monthFormInitialState}
+            year={year}
+            month={month}
             journeyStartAt={ownerData.journeyStartAt}
           />
         </CardFooter>

@@ -1,78 +1,73 @@
 import "server-only";
 
-import type { ReadonlyRequestCookies } from "next/dist/server/web/spec-extension/adapters/request-cookies";
 import type { ResponsiveLayouts } from "react-grid-layout";
 
 import type { Images, ProjectSlugs } from "@/lib/content/display";
 import {
-  IMAGE_LAYOUTS_KEY,
-  imageLayoutsKeyForSlug,
-  MAIN_LAYOUTS_KEY,
+  IMAGE_GRID_LAYOUT_MODE,
+  MAIN_GRID_LAYOUT_MODE,
+  type GridLayoutMode,
 } from "@/lib/site/constants";
 import {
   applyResizePolicyToLayouts,
-  expandFromCookie,
+  decodeLayoutPreset,
   generateImageLayouts,
   generateLayouts,
   imageSrcsFromImages,
-  normalizeLayoutsFromCookie,
+  mainGridAllowedLayoutIds,
+  normalizeLayouts,
 } from "@/lib/site/grid";
-import { getActiveTab } from "@/lib/site/tabs";
+import type { TabsType } from "@/lib/site/tabs";
 
 type GetMainLayoutsParams = {
-  layoutKey: typeof MAIN_LAYOUTS_KEY;
+  mode: typeof MAIN_GRID_LAYOUT_MODE;
+  activeTab: TabsType;
   projectSlugs: ProjectSlugs;
-  projectSlug?: never;
+  layoutPreset: string | null;
   images?: never;
 };
 
 type GetImageLayoutsParams = {
-  layoutKey: typeof IMAGE_LAYOUTS_KEY;
-  projectSlug: string | undefined | null;
+  mode: typeof IMAGE_GRID_LAYOUT_MODE;
   images: Images;
+  layoutPreset: string | null;
+  activeTab?: never;
   projectSlugs?: never;
 };
 
 export type GetLayoutsParams = GetMainLayoutsParams | GetImageLayoutsParams;
 
-function layoutsCookieName(params: GetLayoutsParams): string {
-  if (params.layoutKey === MAIN_LAYOUTS_KEY) {
-    return MAIN_LAYOUTS_KEY;
-  }
-  return imageLayoutsKeyForSlug(params.projectSlug, params.images);
-}
-
-export function getLayouts(
-  params: GetLayoutsParams,
-  cookieStore: ReadonlyRequestCookies,
-): ResponsiveLayouts {
-  const layoutsCookie = cookieStore.get(layoutsCookieName(params));
-
+export function getLayouts(params: GetLayoutsParams): ResponsiveLayouts {
   let defaultLayouts: ResponsiveLayouts = {};
-  switch (params.layoutKey) {
-    case MAIN_LAYOUTS_KEY: {
-      const activeTab = getActiveTab(cookieStore);
-      defaultLayouts = generateLayouts(activeTab, params.projectSlugs);
+  let itemIds: readonly string[] = [];
+  const mode: GridLayoutMode = params.mode;
+
+  switch (params.mode) {
+    case MAIN_GRID_LAYOUT_MODE: {
+      defaultLayouts = generateLayouts(params.activeTab, params.projectSlugs);
+      itemIds = mainGridAllowedLayoutIds(params.projectSlugs);
       break;
     }
-    case IMAGE_LAYOUTS_KEY:
+    case IMAGE_GRID_LAYOUT_MODE: {
       defaultLayouts = generateImageLayouts(params.images);
+      itemIds = imageSrcsFromImages(params.images);
       break;
+    }
   }
 
-  if (layoutsCookie?.value) {
-    const expandOptions =
-      params.layoutKey === IMAGE_LAYOUTS_KEY
-        ? { imageSrcs: imageSrcsFromImages(params.images) }
-        : {};
-    const expanded = expandFromCookie(layoutsCookie.value, expandOptions);
-    if (expanded !== null) {
+  if (params.layoutPreset) {
+    const decoded = decodeLayoutPreset(params.layoutPreset, {
+      mode,
+      itemIds,
+      defaults: defaultLayouts,
+    });
+    if (decoded !== null) {
       return applyResizePolicyToLayouts(
-        normalizeLayoutsFromCookie(expanded, defaultLayouts),
-        params.layoutKey,
+        normalizeLayouts(decoded, defaultLayouts),
+        mode,
       );
     }
   }
 
-  return applyResizePolicyToLayouts(defaultLayouts, params.layoutKey);
+  return applyResizePolicyToLayouts(defaultLayouts, mode);
 }

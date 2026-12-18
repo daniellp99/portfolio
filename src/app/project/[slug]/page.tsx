@@ -12,6 +12,7 @@ import {
   getProjectSlugs,
 } from "@/features/projects/projects-queries";
 import { buildProjectPageMetadata } from "@/lib/site/metadata";
+import type { PageSearchParams } from "@/lib/site/url-state";
 
 export const ensureStatic = "prefetch";
 
@@ -38,12 +39,13 @@ export async function generateStaticParams() {
 
 export default function ProjectPage(props: {
   params: Promise<{ slug: string }>;
+  searchParams: PageSearchParams;
 }) {
   return (
     <DirectionalTransition>
       <SlideSuspense fallback={<ProjectDetailSkeleton />}>
         {props.params.then(({ slug }) => (
-          <ProjectDetail slug={slug} />
+          <ProjectDetail slug={slug} searchParams={props.searchParams} />
         ))}
       </SlideSuspense>
     </DirectionalTransition>

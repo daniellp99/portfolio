@@ -1,12 +1,8 @@
 import { describe, expect, it } from "bun:test";
-import type { ReadonlyRequestCookies } from "next/dist/server/web/spec-extension/adapters/request-cookies";
 
-import { contributionsMonthCookieSchema } from "@/lib/schemas/contributions-month";
+import { contributionsMonthValueSchema } from "@/lib/schemas/contributions-month";
 
-import {
-  CONTRIBUTIONS_MONTH_COOKIE_KEY,
-  CONTRIBUTIONS_TZ,
-} from "@/lib/site/constants";
+import { CONTRIBUTIONS_TZ } from "@/lib/site/constants";
 import {
   buildContributionsMonthFormState,
   buildContributionsMonthSnapshot,
@@ -15,8 +11,8 @@ import {
   contributionsMonthCacheTag,
   contributionsYearMonthFromDate,
   contributionsYearMonthFromDateInZone,
-  formatContributionsMonthCookie,
-  getContributionsYearMonthFromCookies,
+  formatContributionsMonthParam,
+  resolveContributionsYearMonth,
   isCurrentContributionsMonth,
   normalizeContributionsMonth,
   parseContributionsMonthSnapshot,
@@ -133,72 +129,54 @@ describe("contributionsMonthCacheKey", () => {
   });
 });
 
-describe("contributionsMonthCookieSchema", () => {
+describe("contributionsMonthValueSchema", () => {
   it("parses MM-YYYY into month and year", () => {
-    expect(contributionsMonthCookieSchema.parse("02-2026")).toEqual({
+    expect(contributionsMonthValueSchema.parse("02-2026")).toEqual({
       month: 2,
       year: 2026,
     });
   });
 
   it("rejects invalid month", () => {
-    expect(contributionsMonthCookieSchema.safeParse("13-2026").success).toBe(
+    expect(contributionsMonthValueSchema.safeParse("13-2026").success).toBe(
       false,
     );
   });
 
   it("rejects malformed values", () => {
-    expect(contributionsMonthCookieSchema.safeParse("2-2026").success).toBe(
+    expect(contributionsMonthValueSchema.safeParse("2-2026").success).toBe(
       false,
     );
-    expect(contributionsMonthCookieSchema.safeParse("02/2026").success).toBe(
+    expect(contributionsMonthValueSchema.safeParse("02/2026").success).toBe(
       false,
     );
   });
 });
 
-describe("formatContributionsMonthCookie", () => {
+describe("formatContributionsMonthParam", () => {
   it("zero-pads month", () => {
-    expect(formatContributionsMonthCookie({ month: 2, year: 2026 })).toBe(
+    expect(formatContributionsMonthParam({ month: 2, year: 2026 })).toBe(
       "02-2026",
     );
   });
 });
 
-describe("getContributionsYearMonthFromCookies", () => {
+describe("resolveContributionsYearMonth", () => {
   const now = new Date("2025-05-22T00:00:00Z");
 
-  it("reads valid cookie", () => {
-    const cookieStore = {
-      get: (key: string) =>
-        key === CONTRIBUTIONS_MONTH_COOKIE_KEY
-          ? { name: CONTRIBUTIONS_MONTH_COOKIE_KEY, value: "03-2024" }
-          : undefined,
-    } satisfies Pick<ReadonlyRequestCookies, "get">;
+  it("uses URL value when provided", () => {
     expect(
-      getContributionsYearMonthFromCookies(cookieStore, CONTRIBUTIONS_TZ, now),
+      resolveContributionsYearMonth(
+        { month: 3, year: 2024 },
+        CONTRIBUTIONS_TZ,
+        now,
+      ),
     ).toEqual({ month: 3, year: 2024 });
   });
 
-  it("defaults to zoned current month when cookie is missing", () => {
-    const cookieStore = { get: () => undefined } satisfies Pick<
-      ReadonlyRequestCookies,
-      "get"
-    >;
+  it("defaults to zoned current month when URL value is missing", () => {
     expect(
-      getContributionsYearMonthFromCookies(cookieStore, CONTRIBUTIONS_TZ, now),
-    ).toEqual({ month: 5, year: 2025 });
-  });
-
-  it("defaults to zoned current month when cookie is invalid", () => {
-    const cookieStore = {
-      get: (key: string) =>
-        key === CONTRIBUTIONS_MONTH_COOKIE_KEY
-          ? { name: CONTRIBUTIONS_MONTH_COOKIE_KEY, value: "not-a-month" }
-          : undefined,
-    } satisfies Pick<ReadonlyRequestCookies, "get">;
-    expect(
-      getContributionsYearMonthFromCookies(cookieStore, CONTRIBUTIONS_TZ, now),
+      resolveContributionsYearMonth(null, CONTRIBUTIONS_TZ, now),
     ).toEqual({ month: 5, year: 2025 });
   });
 });

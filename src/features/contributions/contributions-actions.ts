@@ -1,26 +1,22 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { cookies } from "next/headers";
 
-import { getOwnerData } from "@/features/owner/owner-queries";
 import {
-  buildContributionsMonthSnapshot,
+  buildContributionsMonthFormState,
   contributionsMonthCacheTag,
   contributionsMonthFormError,
-  formatContributionsMonthCookie,
+  getCurrentContributionsYearMonth,
   isCurrentContributionsMonth,
   stepContributionsMonthFormState,
   type ContributionsMonthFormState,
 } from "@/features/contributions/lib/contributions-month";
+import { getOwnerData } from "@/features/owner/owner-queries";
 import { contributionsMonthIntentSchema } from "@/lib/schemas/contributions-month";
-import {
-  CONTRIBUTIONS_MONTH_COOKIE_KEY,
-  CONTRIBUTIONS_TZ,
-  COOKIE_MAX_AGE,
-} from "@/lib/site/constants";
+import { CONTRIBUTIONS_TZ } from "@/lib/site/constants";
+import { redirectWithHomeSearchParams } from "@/lib/site/home-search-params-redirect";
 
-export async function changeContributionsMonth({
+export async function refreshContributionsMonthCache({
   year,
   month,
 }: {
@@ -29,9 +25,7 @@ export async function changeContributionsMonth({
 }): Promise<void> {
   const owner = getOwnerData();
   const login = owner.githubUser.trim();
-  if (!login) {
-    throw new Error("Missing GitHub username.");
-  }
+  if (!login) return;
 
   if (
     !Number.isInteger(year) ||
@@ -39,63 +33,115 @@ export async function changeContributionsMonth({
     month < 1 ||
     month > 12
   ) {
-    throw new Error("Invalid year or month.");
-  }
-
-  const snapshot = buildContributionsMonthSnapshot(
-    owner.journeyStartAt,
-    undefined,
-    CONTRIBUTIONS_TZ,
-    { year, month },
-  );
-  if (!snapshot.years.includes(year)) {
-    throw new Error("Year is outside the contributions calendar range.");
+    return;
   }
 
   if (isCurrentContributionsMonth(year, month, CONTRIBUTIONS_TZ)) {
     updateTag(contributionsMonthCacheTag(login, year, month, CONTRIBUTIONS_TZ));
   }
+}
 
-  const expires = new Date();
-  expires.setTime(expires.getTime() + COOKIE_MAX_AGE * 1000);
-
-  const cookieStore = await cookies();
-  cookieStore.set(
-    CONTRIBUTIONS_MONTH_COOKIE_KEY,
-    formatContributionsMonthCookie({ year, month }),
-    { expires, path: "/", sameSite: "lax" },
-  );
+function contributionsMonthRedirectUpdates(nextState: {
+  year: number;
+  month: number;
+}) {
+  const current = getCurrentContributionsYearMonth();
+  const isCurrent =
+    nextState.year === current.year && nextState.month === current.month;
+  return {
+    contributionsMonth: isCurrent
+      ? null
+      : { year: nextState.year, month: nextState.month },
+  };
 }
 
 export async function changeContributionsMonthFormAction(
   prevState: ContributionsMonthFormState,
   formData: FormData,
 ): Promise<ContributionsMonthFormState> {
-  const parsed = contributionsMonthIntentSchema.safeParse(formData.get("intent"));
-  if (!parsed.success) {
+  const intent = contributionsMonthIntentSchema.safeParse(
+    formData.get("intent"),
+  );
+  if (!intent.success) {
     return contributionsMonthFormError(
       prevState,
       "Choose a valid month direction.",
     );
   }
 
-  const owner = getOwnerData();
+  const year = Number(formData.get("year"));
+  const month = Number(formData.get("month"));
+  const journeyStartAt = getOwnerData().journeyStartAt;
+  const baseState =
+    Number.isInteger(year) &&
+    Number.isInteger(month) &&
+    month >= 1 &&
+    month <= 12
+      ? buildContributionsMonthFormState(journeyStartAt, year, month)
+      : prevState;
+
   const nextState = stepContributionsMonthFormState(
-    prevState,
-    parsed.data,
-    owner.journeyStartAt,
+    baseState,
+    intent.data,
+    journeyStartAt,
   );
   if (!nextState) {
     return contributionsMonthFormError(
-      prevState,
+      baseState,
       "That month is outside the available range.",
     );
   }
 
-  await changeContributionsMonth({
+  await refreshContributionsMonthCache({
     year: nextState.year,
     month: nextState.month,
   });
 
   return nextState;
+}
+
+export async function changeContributionsMonthDocumentAction(
+  formData: FormData,
+): Promise<never> {
+  const intent = contributionsMonthIntentSchema.safeParse(
+    formData.get("intent"),
+  );
+  const year = Number(formData.get("year"));
+  const month = Number(formData.get("month"));
+  const journeyStartAt = getOwnerData().journeyStartAt;
+
+  if (
+    !intent.success ||
+    !Number.isInteger(year) ||
+    !Number.isInteger(month) ||
+    month < 1 ||
+    month > 12
+  ) {
+    return redirectWithHomeSearchParams({});
+  }
+
+  const prevState = buildContributionsMonthFormState(
+    journeyStartAt,
+    year,
+    month,
+  );
+  const nextState = stepContributionsMonthFormState(
+    prevState,
+    intent.data,
+    journeyStartAt,
+  );
+  if (!nextState) {
+    return redirectWithHomeSearchParams({
+      contributionsMonth: { year, month },
+    });
+  }
+
+  await refreshContributionsMonthCache({
+    year: nextState.year,
+    month: nextState.month,
+  });
+
+  return redirectWithHomeSearchParams(
+    contributionsMonthRedirectUpdates(nextState),
+  );
 }

@@ -5,6 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import {
   createContext,
   use,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
 } from "react";
@@ -117,21 +118,40 @@ function PillTabsList({
   const listRef = useRef<HTMLDivElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
 
-  useLayoutEffect(() => {
+  const updateIndicator = useEffectEvent(() => {
     const list = listRef.current;
     const indicator = indicatorRef.current;
     if (!list || !indicator) return;
+    syncIndicator(list, indicator, activeValue);
+  });
 
-    const update = () => syncIndicator(list, indicator, activeValue);
-    update();
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
 
-    const observer = new ResizeObserver(update);
+    updateIndicator();
+
+    const observer = new ResizeObserver(() => {
+      updateIndicator();
+    });
     observer.observe(list);
     const valueNodes = list.querySelectorAll("[data-value]");
     for (let i = 0; i < valueNodes.length; i++) {
       observer.observe(valueNodes[i]!);
     }
-    return () => observer.disconnect();
+
+    const activeVt = document.activeViewTransition;
+    let cancelled = false;
+    if (activeVt) {
+      void activeVt.finished.finally(() => {
+        if (!cancelled) updateIndicator();
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
   }, [activeValue, children, size]);
 
   return (

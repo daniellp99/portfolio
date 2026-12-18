@@ -1,16 +1,17 @@
-import { ViewTransition } from "react";
+import { Suspense, ViewTransition } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { SlideSuspense } from "@/components/SlideSuspense";
 
 import { CustomMDX } from "@/features/projects/components/mdx-remote";
-import { ImageGrid } from "@/features/projects/components/image-grid";
+import { ImageGridFromSearchParams } from "@/features/projects/components/image-grid";
 import PostHogProjectView from "@/features/projects/components/posthog-project-view";
 import { ProjectDetailCover } from "@/features/projects/components/project-cover";
 import { ProjectJsonLd } from "@/features/projects/components/project-json-ld";
 import { ProjectTitleHeading } from "@/features/projects/components/project-title-heading";
 import { getProjectDetails } from "@/features/projects/projects-queries";
 import { GRID_SECTION_CLASS_NAME } from "@/lib/site/grid";
+import type { PageSearchParams } from "@/lib/site/url-state";
 
 const typesetSectionClassName = "typeset typeset-docs max-w-[37em] size-full";
 
@@ -127,7 +128,13 @@ function ProjectImageGridSkeleton() {
   );
 }
 
-export async function ProjectDetail({ slug }: { slug: string }) {
+export async function ProjectDetail({
+  slug,
+  searchParams,
+}: {
+  slug: string;
+  searchParams: PageSearchParams;
+}) {
   const project = await getProjectDetails(slug);
 
   return (
@@ -165,9 +172,12 @@ export async function ProjectDetail({ slug }: { slug: string }) {
           className={`${GRID_SECTION_CLASS_NAME} project-media-cv`}
           aria-label="Project images"
         >
-          <SlideSuspense fallback={<ProjectImageGridSkeleton />}>
-            <ImageGrid slug={slug} images={project.images} />
-          </SlideSuspense>
+          <Suspense fallback={<ProjectImageGridSkeleton />}>
+            <ImageGridFromSearchParams
+              images={project.images}
+              searchParams={searchParams}
+            />
+          </Suspense>
         </section>
       </div>
     </>

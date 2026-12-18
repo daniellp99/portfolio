@@ -237,6 +237,14 @@
   view-transition-name: persistent-nav;
 }
 
+.pill-tabs-indicator {
+  view-transition-name: none;
+}
+
+html:active-view-transition .pill-tabs-indicator {
+  transition: none !important;
+}
+
 @utility transition-spring {
   transition-property: opacity, translate;
   transition-duration: var(--duration-spring);
