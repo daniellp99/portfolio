@@ -14,14 +14,14 @@
     "prebuild:e2e": "bun run copy:maplibre-worker",
     "build:e2e": "EXPOSE_TESTING_API=1 next build --analyze",
     "start": "next start",
-    "lint": "eslint .",
-    "format": "prettier --write .",
+    "lint": "bun lint",
+    "format": "bun fmt",
     "knip": "knip",
     "test": "bun test --conditions react-server src",
     "test:e2e": "playwright test",
     "measure:project-listing": "bun run scripts/measure-project-listing.ts",
     "extract:stack-icons": "bun run scripts/extract-stack-icons.ts",
-    "typecheck": "next typegen && tsc --noEmit",
+    "typecheck": "next typegen && bun check",
     "prepare": "husky"
   },
   "dependencies": {
@@ -75,8 +75,6 @@
     "husky": "^9.1.7",
     "knip": "^6.35.1",
     "postcss": "^8.5.28",
-    "prettier": "^3.9.6",
-    "prettier-plugin-tailwindcss": "^0.6.14",
     "tailwindcss": "^4.3.3",
     "tech-stack-icons": "^3.7.1",
     "typescript": "^6.0.3"

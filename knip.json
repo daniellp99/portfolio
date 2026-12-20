@@ -3,5 +3,6 @@
   "tags": ["-lintignore"],
   "ignore": ["src/components/ui/**"],
   "ignoreDependencies": ["eslint-plugin-jsx-a11y"],
-  "entry": ["e2e/**/*.spec.ts"]
+  "ignoreBinaries": ["fmt", "check"],
+  "entry": ["e2e/**/*.spec.ts", "prettier.config.js"]
 }
