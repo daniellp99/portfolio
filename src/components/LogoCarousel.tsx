@@ -53,11 +53,7 @@ export function LogoCarousel({
   if (logos.length === 0) return null;
 
   const track = logos.map((logo) => (
-    <LogoLink
-      key={logo.key}
-      logo={logo}
-      onHover={setHoveredTitle}
-    />
+    <LogoLink key={logo.key} logo={logo} onHover={setHoveredTitle} />
   ));
 
   return (

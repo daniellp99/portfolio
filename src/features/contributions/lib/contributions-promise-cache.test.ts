@@ -3,9 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { getClientCachedContributionsPromise } from "@/features/contributions/lib/contributions-promise-cache";
 import type { GithubContributionMonthResponse } from "@/lib/schemas/github-contributions";
 
-function fakePromise(
-  label: string,
-): Promise<GithubContributionMonthResponse> {
+function fakePromise(label: string): Promise<GithubContributionMonthResponse> {
   return Promise.resolve({
     year: 2024,
     month: 1,

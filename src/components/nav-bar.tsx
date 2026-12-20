@@ -13,17 +13,13 @@ export function NavBar({
   contactEmail: string;
 }) {
   return (
-    <nav
-      className="view-transition-persistent-nav peer relative mt-10 flex h-fit flex-col items-center justify-between gap-8 pb-8 sm:mx-10 sm:mt-0 sm:h-32 sm:flex-row"
-    >
+    <nav className="peer relative mt-10 flex h-fit flex-col items-center justify-between gap-8 pb-8 view-transition-persistent-nav sm:mx-10 sm:mt-0 sm:h-32 sm:flex-row">
       <Logo />
       <NavBarCenter>{children}</NavBarCenter>
       <Button
         variant="link"
         className="hidden text-xl/6 sm:block"
-        render={
-          <Link href={`mailto:${contactEmail}`} aria-label="Contact" />
-        }
+        render={<Link href={`mailto:${contactEmail}`} aria-label="Contact" />}
         nativeButton={false}
       >
         Contact

@@ -53,13 +53,13 @@ Useful entry points: `app/guides/ai-agents.md`, `app/guides/mcp.md`, `app/guides
 
 ## Verification commands
 
-| Command              | When                                              |
-| -------------------- | ------------------------------------------------- |
-| `bun run lint`       | After every change (required)                     |
-| `bun run typecheck`  | Before finishing TypeScript / route-type work     |
-| `bun run knip`       | After adding/removing exports or dependencies     |
-| `bun run test`       | Unit tests under `src/`                           |
-| `bun run build`      | Production compile / Cache Components validation  |
+| Command                                     | When                                                   |
+| ------------------------------------------- | ------------------------------------------------------ |
+| `bun run lint`                              | After every change (required)                          |
+| `bun run typecheck`                         | Before finishing TypeScript / route-type work          |
+| `bun run knip`                              | After adding/removing exports or dependencies          |
+| `bun run test`                              | Unit tests under `src/`                                |
+| `bun run build`                             | Production compile / Cache Components validation       |
 | `bun run build:e2e` then `bun run test:e2e` | Instant-navigation Playwright (`EXPOSE_TESTING_API=1`) |
 
 While iterating in `next dev`, prefer MCP `get_compilation_issues` / `compile_route` over a full build for compile feedback.
@@ -68,10 +68,10 @@ While iterating in `next dev`, prefer MCP `get_compilation_issues` / `compile_ro
 
 Workflow Skills live under `.agents/skills/` (locked in `skills-lock.json`):
 
-| Skill                                 | Use when                                              |
-| ------------------------------------- | ----------------------------------------------------- |
-| `next-dev-loop`                       | Edit → verify against running `next dev` + browser    |
-| `next-partial-prefetching-optimizer`  | Tune Link-grid prefetch contracts after Partial Prefetching |
+| Skill                                | Use when                                                    |
+| ------------------------------------ | ----------------------------------------------------------- |
+| `next-dev-loop`                      | Edit → verify against running `next dev` + browser          |
+| `next-partial-prefetching-optimizer` | Tune Link-grid prefetch contracts after Partial Prefetching |
 
 Cache Components and Partial Prefetching are already adopted (`cacheComponents` / `partialPrefetching` in `next.config.js`). Framework knowledge comes from the bundled docs above; Skills cover multi-step workflows only.
 

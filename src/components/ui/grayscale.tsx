@@ -63,10 +63,8 @@ export function CardGrayscale({
     >
       {image ? (
         <div
-          className="absolute inset-0 bg-cover bg-center [background-image:var(--card-image)]"
-          style={
-            { "--card-image": `url(${image})` } as CardGrayscaleStyle
-          }
+          className="absolute inset-0 [background-image:var(--card-image)] bg-cover bg-center"
+          style={{ "--card-image": `url(${image})` } as CardGrayscaleStyle}
         />
       ) : null}
       {children}

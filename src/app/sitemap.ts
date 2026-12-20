@@ -1,10 +1,7 @@
 import { MetadataRoute } from "next";
 
 import { getProjectsForSitemap } from "@/features/projects/projects-queries";
-import {
-  getAbsoluteImageUrl,
-  getCanonicalUrl,
-} from "@/lib/site/metadata";
+import { getAbsoluteImageUrl, getCanonicalUrl } from "@/lib/site/metadata";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const projects = await getProjectsForSitemap();

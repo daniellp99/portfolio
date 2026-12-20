@@ -36,10 +36,7 @@ import {
   syncLayoutsForPersistence,
 } from "@/lib/site/grid";
 import type { TabsType } from "@/lib/site/tabs";
-import {
-  projectParsers,
-  projectQueryStateOptions,
-} from "@/lib/site/url-state";
+import { projectParsers, projectQueryStateOptions } from "@/lib/site/url-state";
 import { cn } from "@/lib/utils";
 
 export type GridPersistOptions = {
@@ -104,7 +101,8 @@ function usePersistedLayouts({
   const activeTab = (homeState.activeTab ??
     persistOptions.activeTab ??
     "All") as TabsType;
-  const preset = (isMain ? homeState.gridLayout : projectState.gridLayout) ?? null;
+  const preset =
+    (isMain ? homeState.gridLayout : projectState.gridLayout) ?? null;
   const projectSlugs = persistOptions.projectSlugs;
 
   let resolved = ssrLayouts;
@@ -149,9 +147,7 @@ function usePersistedLayouts({
       itemIds: persistOptions.itemIds,
     };
     const clear = layoutPresetEqualsDefault(synced, defaults, encodeOptions);
-    const nextPreset = clear
-      ? null
-      : encodeLayoutPreset(synced, encodeOptions);
+    const nextPreset = clear ? null : encodeLayoutPreset(synced, encodeOptions);
 
     if (isMain) {
       void setHomeState({ gridLayout: nextPreset });
@@ -178,12 +174,16 @@ function InteractiveGridResponsive({
   width: number;
   persistOptions: GridPersistOptions;
 }) {
-  const { layouts: urlLayouts, preset, activeTab, writePreset } =
-    usePersistedLayouts({
-      mode,
-      ssrLayouts,
-      persistOptions,
-    });
+  const {
+    layouts: urlLayouts,
+    preset,
+    activeTab,
+    writePreset,
+  } = usePersistedLayouts({
+    mode,
+    ssrLayouts,
+    persistOptions,
+  });
 
   const [layouts, setLayouts] = useState(urlLayouts);
   const pendingPresetRef = useRef<string | null | undefined>(undefined);

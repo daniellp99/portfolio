@@ -5,10 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { inferParserType } from "nuqs/server";
 
-import {
-  homeParsers,
-  serializeHomeSearchParams,
-} from "@/lib/site/url-state";
+import { homeParsers, serializeHomeSearchParams } from "@/lib/site/url-state";
 
 type HomeSearchParamUpdates = Partial<inferParserType<typeof homeParsers>>;
 

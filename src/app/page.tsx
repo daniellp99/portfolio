@@ -50,11 +50,7 @@ async function HomeGridFromSearchParams({
   );
 }
 
-async function HomeGrid({
-  searchParams,
-}: {
-  searchParams: PageSearchParams;
-}) {
+async function HomeGrid({ searchParams }: { searchParams: PageSearchParams }) {
   const headerList = await headers();
   const ssrInitialWidth = gridInitialWidthFromHeaders(headerList);
 

@@ -20,7 +20,9 @@ function itemsOverlap(
   a: { x: number; y: number; w: number; h: number },
   b: { x: number; y: number; w: number; h: number },
 ): boolean {
-  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  return (
+    a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
+  );
 }
 
 describe("generateLayouts", () => {
@@ -32,7 +34,10 @@ describe("generateLayouts", () => {
         for (const id of BASE_ITEM_ORDER) {
           expect(ids.has(id)).toBe(true);
         }
-        for (const slug of PROJECT_KEYS.slice(0, MAIN_GRID_PROJECT_SLOT_COUNT)) {
+        for (const slug of PROJECT_KEYS.slice(
+          0,
+          MAIN_GRID_PROJECT_SLOT_COUNT,
+        )) {
           expect(ids.has(slug)).toBe(true);
         }
       }

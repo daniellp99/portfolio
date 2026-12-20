@@ -29,9 +29,15 @@ function ProjectTitleSkeleton() {
 function ProjectDescriptionSkeleton() {
   return (
     <p className="text-4xl text-pretty">
-      <Skeleton as="span" className="inline-block h-lh w-full align-text-bottom" />
+      <Skeleton
+        as="span"
+        className="inline-block h-lh w-full align-text-bottom"
+      />
       <br />
-      <Skeleton as="span" className="inline-block h-lh w-full align-text-bottom" />
+      <Skeleton
+        as="span"
+        className="inline-block h-lh w-full align-text-bottom"
+      />
       <br />
       <Skeleton
         as="span"
@@ -56,9 +62,15 @@ function ProjectMdxSkeleton() {
         />
       </h2>
       <p>
-        <Skeleton as="span" className="inline-block h-lh w-full align-text-bottom" />
+        <Skeleton
+          as="span"
+          className="inline-block h-lh w-full align-text-bottom"
+        />
         <br />
-        <Skeleton as="span" className="inline-block h-lh w-full align-text-bottom" />
+        <Skeleton
+          as="span"
+          className="inline-block h-lh w-full align-text-bottom"
+        />
         <br />
         <Skeleton
           as="span"
@@ -117,7 +129,10 @@ function ProjectImageGridSkeleton() {
         variant="media"
         className="col-span-2 h-52 md:col-span-3 md:h-64"
       />
-      <Skeleton variant="media" className="h-52 md:row-span-2 md:h-full md:min-h-64" />
+      <Skeleton
+        variant="media"
+        className="h-52 md:row-span-2 md:h-full md:min-h-64"
+      />
       <Skeleton variant="media" className="h-36 md:h-40" />
       <Skeleton
         variant="media"
@@ -153,7 +168,10 @@ export async function ProjectDetail({
                 {project.name}
               </ProjectTitleHeading>
             </ViewTransition>
-            <p data-testid="project-description" className="text-4xl text-pretty">
+            <p
+              data-testid="project-description"
+              className="text-4xl text-pretty"
+            >
               {project.description}
             </p>
             <ProjectDetailCover

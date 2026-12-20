@@ -14,8 +14,7 @@ const contributionsMonthValueSchemaInner = z
     }),
   );
 
-export const contributionsMonthValueSchema =
-  contributionsMonthValueSchemaInner;
+export const contributionsMonthValueSchema = contributionsMonthValueSchemaInner;
 
 export type ContributionsYearMonth = z.infer<
   typeof contributionsMonthValueSchema

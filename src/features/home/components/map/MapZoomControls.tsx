@@ -81,7 +81,7 @@ export default function MapZoomControls() {
 
   return (
     <div className="z-1000 flex justify-between self-end px-2 pb-2 [grid-area:'map']">
-      <span className={cn("cancelDrag invisible", !atMin && "visible")}>
+      <span className={cn("invisible cancelDrag", !atMin && "visible")}>
         <Button
           variant="projectLink"
           size="icon-lg"
@@ -92,7 +92,7 @@ export default function MapZoomControls() {
         </Button>
       </span>
 
-      <span className={cn("cancelDrag invisible", !atMax && "visible")}>
+      <span className={cn("invisible cancelDrag", !atMax && "visible")}>
         <Button
           variant="projectLink"
           size="icon-lg"
