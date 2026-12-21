@@ -647,6 +647,19 @@ pre code {
   }
 }
 
+/*
+ * Streaming SSR parks resolved Suspense content in body-level
+ * <div hidden id="S:N"> while the shell fallback is still visible.
+ * Those hidden nodes already carry the same view-transition-name as the
+ * shell cards, so the browser sees duplicate names in the old snapshot
+ * and skips the share morph. Neutralize names in those slots so only the
+ * visible shell participates until React commits the live tree.
+ */
+body > [hidden][id^="S"],
+body > [hidden][id^="S"] * {
+  view-transition-name: none !important;
+}
+
 ::view-transition-group(.main-grid-card) {
   animation-duration: var(--duration-move);
   overflow: clip;
