@@ -550,9 +550,27 @@ pre code {
   object-position: center;
 }
 
-.main-grid-card-body,
-::view-transition-group(.main-grid-card),
+.main-grid-card-body {
+  overflow: clip;
+  border-radius: calc(var(--radius-4xl) - var(--spacing));
+}
+
+::view-transition-group(.main-grid-card) {
+  animation-duration: var(--duration-move);
+  overflow: clip;
+  border-radius: calc(var(--radius-4xl) - var(--spacing));
+}
+
+::view-transition-old(.main-grid-card) {
+  display: none;
+}
+
 ::view-transition-old(.main-grid-card),
+::view-transition-new(.main-grid-card) {
+  animation: none;
+  height: 100%;
+}
+
 ::view-transition-new(.main-grid-card) {
   overflow: clip;
   border-radius: calc(var(--radius-4xl) - var(--spacing));
