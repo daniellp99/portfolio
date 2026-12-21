@@ -550,6 +550,137 @@ pre code {
   object-position: center;
 }
 
+/*
+ * CSS shell mirrors RGL default-All slot units + SCALE_Y so skeleton
+ * card boxes match live card width/height (placement may differ).
+ * #main-grid is the size container (section max-width). Breakpoints
+ * follow RGL getBreakpointFromWidth (width > bp): xs ≤768, sm 769–996,
+ * lg/md ≥997 (section is 1200 from xl viewport).
+ */
+#main-grid {
+  container-type: inline-size;
+  container-name: main-grid;
+}
+
+.main-grid-shell {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  padding: 15px;
+  --shell-pad: 15px;
+  --shell-gap: 15px;
+  --shell-cols: 2;
+  --shell-scale: 1;
+  --shell-col: calc(
+    (
+        100cqw - 2 * var(--shell-pad) - (var(--shell-cols) - 1) *
+          var(--shell-gap)
+      ) /
+      var(--shell-cols)
+  );
+  --shell-rh: calc(
+    (var(--shell-col) - (2 * var(--shell-scale) - 1) * var(--shell-gap)) /
+      (2 * var(--shell-scale))
+  );
+}
+
+.main-grid-shell-item {
+  align-self: start;
+  grid-column: span var(--shell-w);
+  width: calc(
+    var(--shell-w) * var(--shell-col) + (var(--shell-w) - 1) * var(--shell-gap)
+  );
+  height: calc(
+    var(--shell-h) * var(--shell-scale) * var(--shell-rh) +
+      (var(--shell-h) * var(--shell-scale) - 1) * var(--shell-gap)
+  );
+}
+
+.main-grid-shell-me {
+  --shell-w: 2;
+  --shell-h: 4;
+}
+.main-grid-shell-maps {
+  --shell-w: 2;
+  --shell-h: 2;
+}
+.main-grid-shell-skills,
+.main-grid-shell-project {
+  --shell-w: 1;
+  --shell-h: 2;
+}
+.main-grid-shell-toggle-theme {
+  --shell-w: 1;
+  --shell-h: 1;
+}
+.main-grid-shell-contributions {
+  --shell-w: 1;
+  --shell-h: 3;
+}
+
+@container main-grid (min-width: 769px) {
+  .main-grid-shell {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    padding: 16px;
+    --shell-pad: 16px;
+    --shell-gap: 16px;
+    --shell-cols: 4;
+    --shell-scale: 1.09;
+  }
+
+  .main-grid-shell-maps {
+    --shell-w: 1;
+    --shell-h: 2;
+  }
+}
+
+@container main-grid (min-width: 997px) {
+  .main-grid-shell {
+    --shell-scale: 1.645;
+  }
+
+  .main-grid-shell-me {
+    --shell-w: 2;
+    --shell-h: 2;
+  }
+}
+
+/*
+ * Streaming SSR parks resolved Suspense content in body-level
+ * <div hidden id="S:N"> while the shell fallback is still visible.
+ * Those hidden nodes already carry the same view-transition-name as the
+ * shell cards, so the browser sees duplicate names in the old snapshot
+ * and skips the share morph. Neutralize names in those slots so only the
+ * visible shell participates until React commits the live tree.
+ */
+body > [hidden][id^="S"],
+body > [hidden][id^="S"] * {
+  view-transition-name: none !important;
+}
+
+::view-transition-group(.main-grid-card) {
+  animation-duration: var(--duration-move);
+  overflow: clip;
+  border-radius: calc(var(--radius-4xl) - var(--spacing));
+}
+
+::view-transition-old(.main-grid-card) {
+  display: none;
+}
+
+::view-transition-old(.main-grid-card),
+::view-transition-new(.main-grid-card) {
+  animation: none;
+  height: 100%;
+}
+
+::view-transition-new(.main-grid-card) {
+  overflow: clip;
+  border-radius: calc(var(--radius-4xl) - var(--spacing));
+}
+
 @keyframes via-blur {
   30% {
     filter: blur(3px);
