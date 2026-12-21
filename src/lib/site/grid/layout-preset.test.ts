@@ -42,10 +42,12 @@ describe("layout preset codec", () => {
       defaults,
     });
     expect(decoded).not.toBeNull();
-    expect(layoutPresetEqualsDefault(decoded!, defaults, {
-      mode: MAIN_GRID_LAYOUT_MODE,
-      itemIds,
-    })).toBe(true);
+    expect(
+      layoutPresetEqualsDefault(decoded!, defaults, {
+        mode: MAIN_GRID_LAYOUT_MODE,
+        itemIds,
+      }),
+    ).toBe(true);
   });
 
   it("omits equality when maps size changes", () => {

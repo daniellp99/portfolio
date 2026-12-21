@@ -36,8 +36,7 @@ export function ThemeHotkey() {
       }
 
       event.preventDefault();
-      const resolved: ColorScheme =
-        resolvedTheme === "dark" ? "dark" : "light";
+      const resolved: ColorScheme = resolvedTheme === "dark" ? "dark" : "light";
       const system: ColorScheme = systemTheme === "dark" ? "dark" : "light";
       const nextTheme = nextThemePreference(resolved, system);
       startTransition(() => {

@@ -9,9 +9,7 @@ export function SlideSuspense({
 }) {
   return (
     <Suspense
-      fallback={
-        <ViewTransition exit="slide-down">{fallback}</ViewTransition>
-      }
+      fallback={<ViewTransition exit="slide-down">{fallback}</ViewTransition>}
     >
       <ViewTransition enter="slide-up" default="none">
         {children}

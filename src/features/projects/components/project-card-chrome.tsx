@@ -20,7 +20,7 @@ export default function ProjectCardChrome({
   return (
     <CardGrayscale className="group relative size-full">
       {children}
-      <div className="cancelDrag absolute bottom-2 left-2">
+      <div className="absolute bottom-2 left-2 cancelDrag">
         <Button
           variant="projectLink"
           size="icon-lg-fit"
@@ -45,11 +45,14 @@ export default function ProjectCardChrome({
             share="text-morph"
             default="none"
           >
-            <p className="max-w-0 -translate-x-[18px] truncate pr-5 text-sm font-bold opacity-0 transition-reveal duration-500 ease-out group-hover:max-w-[252px] group-hover:translate-x-0 group-hover:opacity-100 motion-reduce:transition-none group-focus-within:max-w-[252px] group-focus-within:translate-x-0 group-focus-within:opacity-100">
+            <p className="max-w-0 -translate-x-[18px] truncate pr-5 text-sm font-bold opacity-0 transition-reveal duration-500 ease-out group-focus-within:max-w-[252px] group-focus-within:translate-x-0 group-focus-within:opacity-100 group-hover:max-w-[252px] group-hover:translate-x-0 group-hover:opacity-100 motion-reduce:transition-none">
               {project.name}
             </p>
           </ViewTransition>
-          <ArrowUpRightIcon data-icon="inline-end" className="absolute right-2 size-5" />
+          <ArrowUpRightIcon
+            data-icon="inline-end"
+            className="absolute right-2 size-5"
+          />
         </Button>
       </div>
     </CardGrayscale>

@@ -55,11 +55,7 @@ export function ContributionsCells({
       data-pending={isStale || undefined}
       data-month-key={cacheKey}
     >
-      <ContributionsCellsErrorBoundary
-        key={attempt}
-        year={year}
-        month={month}
-      >
+      <ContributionsCellsErrorBoundary key={attempt} year={year} month={month}>
         <ContributionsCellTransition>
           <Suspense
             fallback={<ContributionsLoadingCells year={year} month={month} />}

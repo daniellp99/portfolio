@@ -101,7 +101,7 @@ export function ContributionsMonthCalendarClient({
       aria-label="Change contributions month"
       aria-busy={isPending || undefined}
       data-pending={isPending || undefined}
-      className="cancelDrag group/calendar flex h-10 items-center rounded-full bg-input px-1"
+      className="group/calendar flex h-10 items-center rounded-full bg-input px-1 cancelDrag"
     >
       <input type="hidden" name="year" value={year} />
       <input type="hidden" name="month" value={month} />
@@ -131,9 +131,7 @@ export function ContributionsMonthCalendarClient({
           className="flex flex-col items-center justify-center leading-none select-none xl:hidden"
         >
           <span className="text-sm font-medium">{monthShort}</span>
-          <span className="text-xs font-medium tabular-nums">
-            {yearLabel}
-          </span>
+          <span className="text-xs font-medium tabular-nums">{yearLabel}</span>
         </time>
       </div>
       <Button

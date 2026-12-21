@@ -175,9 +175,10 @@ describe("resolveContributionsYearMonth", () => {
   });
 
   it("defaults to zoned current month when URL value is missing", () => {
-    expect(
-      resolveContributionsYearMonth(null, CONTRIBUTIONS_TZ, now),
-    ).toEqual({ month: 5, year: 2025 });
+    expect(resolveContributionsYearMonth(null, CONTRIBUTIONS_TZ, now)).toEqual({
+      month: 5,
+      year: 2025,
+    });
   });
 });
 

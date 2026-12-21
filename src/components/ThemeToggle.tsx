@@ -23,10 +23,8 @@ export default function ThemeToggle() {
   use(browser("ThemeToggle reads resolved theme from the client."));
   const { resolvedTheme, systemTheme, setTheme } = useTheme();
 
-  const activeScheme: ColorScheme =
-    resolvedTheme === "dark" ? "dark" : "light";
-  const systemScheme: ColorScheme =
-    systemTheme === "dark" ? "dark" : "light";
+  const activeScheme: ColorScheme = resolvedTheme === "dark" ? "dark" : "light";
+  const systemScheme: ColorScheme = systemTheme === "dark" ? "dark" : "light";
 
   return (
     <div className="flex size-full items-center justify-center">

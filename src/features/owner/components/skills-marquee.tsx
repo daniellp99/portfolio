@@ -17,7 +17,7 @@ export function SkillsMarquee({ children }: { children: ReactNode }) {
       )}
     >
       {children}
-      <span className="cancelDrag absolute bottom-2 left-2 z-10">
+      <span className="absolute bottom-2 left-2 z-10 cancelDrag">
         <Button
           type="button"
           variant="projectLink"

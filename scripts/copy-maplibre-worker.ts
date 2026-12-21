@@ -16,7 +16,10 @@ const dest = path.join(process.cwd(), "public", "maplibre");
 
 mkdirSync(dest, { recursive: true });
 
-for (const file of ["maplibre-gl-worker.mjs", "maplibre-gl-shared.mjs"] as const) {
+for (const file of [
+  "maplibre-gl-worker.mjs",
+  "maplibre-gl-shared.mjs",
+] as const) {
   copyFileSync(path.join(dist, file), path.join(dest, file));
 }
 

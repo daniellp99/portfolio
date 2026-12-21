@@ -119,11 +119,7 @@ function attachMapLibreLayer(
       observer.disconnect();
       try {
         const pane = map.getPane("tilePane");
-        if (
-          pane &&
-          mlContainer.parentNode &&
-          mlContainer.parentNode !== pane
-        ) {
+        if (pane && mlContainer.parentNode && mlContainer.parentNode !== pane) {
           pane.appendChild(mlContainer);
         }
         if (map.hasLayer(layer)) {

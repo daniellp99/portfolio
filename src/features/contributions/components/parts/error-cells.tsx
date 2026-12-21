@@ -71,11 +71,7 @@ export function ContributionsErrorCells({
           <p className="hidden text-xs text-muted-foreground md:block xl:text-xs">
             Please try again in a moment.
           </p>
-          <Button
-            size="xs"
-            disabled={retryPending}
-            onClick={() => retry()}
-          >
+          <Button size="xs" disabled={retryPending} onClick={() => retry()}>
             {retryPending ? "Retrying…" : "Retry"}
           </Button>
           {!isProd && (
