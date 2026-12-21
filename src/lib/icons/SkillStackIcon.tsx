@@ -17,14 +17,15 @@ function stackIconSrc(
   return `/icons/${name}-${variant}.svg`;
 }
 
-const iconClassName = "inline-block aspect-square max-w-none shrink-0";
-
 export function SkillStackIcon({
   name,
   variant,
   className,
 }: SkillStackIconProps) {
-  const classes = cn(iconClassName, className);
+  const classes = cn(
+    "inline-block aspect-square max-w-none shrink-0",
+    className,
+  );
 
   if (variant) {
     return (

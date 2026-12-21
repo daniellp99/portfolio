@@ -11,17 +11,13 @@ import {
 import { HomeJsonLd } from "@/features/owner/components/home-json-ld";
 import { getOwnerData } from "@/features/owner/owner-queries";
 import { MAIN_GRID_TABPANEL_ID } from "@/lib/site/constants";
-import {
-  GRID_SECTION_CLASS_NAME,
-  gridSectionInitialWidth,
-} from "@/lib/site/grid";
+import { gridSectionInitialWidth } from "@/lib/site/grid";
 import { buildHomeMetadata } from "@/lib/site/metadata";
 import {
   homeSearchParamsCache,
   type PageSearchParams,
 } from "@/lib/site/url-state";
 import { gridInitialWidthFromHeaders } from "@/lib/site/viewport-from-headers";
-import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const ownerData = getOwnerData();
@@ -79,7 +75,7 @@ export default function HomePage(props: { searchParams: PageSearchParams }) {
         id={MAIN_GRID_TABPANEL_ID}
         role="tabpanel"
         aria-label="Portfolio grid"
-        className={cn("group/main", GRID_SECTION_CLASS_NAME)}
+        className="group/main mx-auto block w-full max-w-93.75 md:max-w-200 xl:max-w-300"
       >
         <Suspense
           fallback={

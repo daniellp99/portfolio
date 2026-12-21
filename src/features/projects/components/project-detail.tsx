@@ -10,10 +10,7 @@ import { ProjectDetailCover } from "@/features/projects/components/project-cover
 import { ProjectJsonLd } from "@/features/projects/components/project-json-ld";
 import { ProjectTitleHeading } from "@/features/projects/components/project-title-heading";
 import { getProjectDetails } from "@/features/projects/projects-queries";
-import { GRID_SECTION_CLASS_NAME } from "@/lib/site/grid";
 import type { PageSearchParams } from "@/lib/site/url-state";
-
-const typesetSectionClassName = "typeset typeset-docs max-w-[37em] size-full";
 
 function ProjectTitleSkeleton() {
   return (
@@ -180,14 +177,14 @@ export async function ProjectDetail({
               name={project.name}
             />
           </section>
-          <section className={typesetSectionClassName}>
+          <section className="typeset typeset-docs size-full max-w-[37em]">
             <SlideSuspense fallback={<ProjectMdxSkeleton />}>
               <CustomMDX source={project.content} />
             </SlideSuspense>
           </section>
         </article>
         <section
-          className={`${GRID_SECTION_CLASS_NAME} project-media-cv`}
+          className="project-media-cv mx-auto block w-full max-w-93.75 md:max-w-200 xl:max-w-300"
           aria-label="Project images"
         >
           <Suspense fallback={<ProjectImageGridSkeleton />}>
@@ -210,11 +207,11 @@ export function ProjectDetailSkeleton() {
           <ProjectTitleSkeleton />
           <ProjectDescriptionSkeleton />
         </section>
-        <section className={typesetSectionClassName}>
+        <section className="typeset typeset-docs size-full max-w-[37em]">
           <ProjectMdxSkeleton />
         </section>
       </article>
-      <section className={GRID_SECTION_CLASS_NAME}>
+      <section className="mx-auto block w-full max-w-93.75 md:max-w-200 xl:max-w-300">
         <ProjectImageGridSkeleton />
       </section>
     </div>

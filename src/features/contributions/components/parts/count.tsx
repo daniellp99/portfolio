@@ -6,7 +6,6 @@ import { Suspense, use, useDeferredValue } from "react";
 import { useContributionsBoundary } from "@/features/contributions/components/parts/boundary";
 import { getClientCachedContributionsPromise } from "@/features/contributions/lib/contributions-promise-cache";
 import { isCurrentContributionsMonth } from "@/features/contributions/lib/contributions-month";
-import { CONTRIBUTIONS_PENDING_PULSE_CLASS } from "@/lib/site/constants";
 import { cn } from "@/lib/utils";
 
 import type { GithubContributionMonthResponse } from "@/lib/schemas/github-contributions";
@@ -45,7 +44,7 @@ export function ContributionsCount({
 
   return (
     <span
-      className={cn(isStale && CONTRIBUTIONS_PENDING_PULSE_CLASS)}
+      className={cn(isStale && "animate-pulse motion-reduce:animate-none")}
       data-pending={isStale || undefined}
       data-month-key={cacheKey}
     >

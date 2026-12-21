@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-import { CONTRIBUTIONS_HEATMAP_PEER_PENDING_CLASS } from "@/lib/site/constants";
 import { cn } from "@/lib/utils";
 
 export function ContributionsGrid({
@@ -14,7 +13,7 @@ export function ContributionsGrid({
     <div
       className={cn(
         "flex flex-col gap-1 pt-2 md:pt-4 xl:gap-2",
-        CONTRIBUTIONS_HEATMAP_PEER_PENDING_CLASS,
+        "group-has-data-[pending=true]/card:animate-pulse peer-has-data-[pending=true]/retry:animate-pulse motion-reduce:animate-none",
         className,
       )}
     >
