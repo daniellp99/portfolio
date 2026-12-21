@@ -37,8 +37,6 @@ import {
 } from "@/lib/site/grid";
 import type { TabsType } from "@/lib/site/tabs";
 import { projectParsers, projectQueryStateOptions } from "@/lib/site/url-state";
-import { cn } from "@/lib/utils";
-
 export type GridPersistOptions = {
   itemIds: readonly string[];
   mode: GridLayoutMode;
@@ -232,7 +230,11 @@ function InteractiveGridResponsive({
       dragConfig={{ enabled: true, cancel: ".cancelDrag" }}
       resizeConfig={{ enabled: true }}
       width={width}
-      className={cn("duration-1000 animate-in fade-in")}
+      className={
+        mode === MAIN_GRID_LAYOUT_MODE
+          ? undefined
+          : "duration-1000 animate-in fade-in"
+      }
       layouts={policyLayouts}
       onDragStop={persistUserLayout}
       onResizeStop={persistUserLayout}

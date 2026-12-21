@@ -1,13 +1,11 @@
 import { Metadata } from "next";
 import { headers } from "next/headers";
-import { Suspense, ViewTransition } from "react";
+import { Suspense } from "react";
 
 import DirectionalTransition from "@/components/DirectionalTransition";
 import {
   MainGrid,
-  MainGridBootSkeleton,
   MainGridShellSkeleton,
-  MainGridSkeleton,
 } from "@/features/home/components/main-grid";
 import { HomeJsonLd } from "@/features/owner/components/home-json-ld";
 import { getOwnerData } from "@/features/owner/owner-queries";
@@ -25,44 +23,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildHomeMetadata(ownerData);
 }
 
-async function HomeGridFromSearchParams({
-  searchParams,
-  ssrInitialWidth,
-}: {
-  searchParams: PageSearchParams;
-  ssrInitialWidth: number;
-}) {
-  await homeSearchParamsCache.parse(searchParams);
-
-  return (
-    <Suspense
-      fallback={
-        <ViewTransition enter="slide-up" exit="fade-out" default="none">
-          <MainGridSkeleton ssrInitialWidth={ssrInitialWidth} />
-        </ViewTransition>
-      }
-    >
-      <ViewTransition enter="fade-in" default="none">
-        <MainGrid ssrInitialWidth={ssrInitialWidth} />
-      </ViewTransition>
-    </Suspense>
-  );
-}
-
 async function HomeGrid({ searchParams }: { searchParams: PageSearchParams }) {
   const headerList = await headers();
   const ssrInitialWidth = gridInitialWidthFromHeaders(headerList);
+  await homeSearchParamsCache.parse(searchParams);
 
-  return (
-    <Suspense
-      fallback={<MainGridBootSkeleton ssrInitialWidth={ssrInitialWidth} />}
-    >
-      <HomeGridFromSearchParams
-        searchParams={searchParams}
-        ssrInitialWidth={ssrInitialWidth}
-      />
-    </Suspense>
-  );
+  return <MainGrid ssrInitialWidth={ssrInitialWidth} />;
 }
 
 export default function HomePage(props: { searchParams: PageSearchParams }) {

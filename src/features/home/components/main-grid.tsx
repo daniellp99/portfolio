@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { Suspense, ViewTransition, type ReactNode } from "react";
 
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -25,9 +25,31 @@ import {
 } from "@/features/projects/components/project-card";
 import { getProjectSlugs } from "@/features/projects/projects-queries";
 import { MAIN_GRID_LAYOUT_MODE } from "@/lib/site/constants";
+import { MAIN_GRID_PROJECT_SLOT_COUNT } from "@/lib/site/grid/config";
 import { mainGridAllowedLayoutIds } from "@/lib/site/grid";
-import type { TabsType } from "@/lib/site/tabs";
 import { homeSearchParamsCache } from "@/lib/site/url-state";
+
+function mainGridCardTransitionName(id: string) {
+  return `main-grid-${id}`;
+}
+
+function mainGridProjectTransitionName(index: number) {
+  return `main-grid-project-${index}`;
+}
+
+function MainGridCardBody({
+  name,
+  children,
+}: {
+  name: string;
+  children: ReactNode;
+}) {
+  return (
+    <ViewTransition name={name} share="morph" default="none">
+      <div className="size-full">{children}</div>
+    </ViewTransition>
+  );
+}
 
 async function ContributionsCardLoader() {
   await connection();
@@ -50,30 +72,20 @@ async function ContributionsCardLoader() {
   );
 }
 
-function MainGridCards({
-  projectSlugs,
-  skeleton,
-}: {
-  projectSlugs: string[];
-  skeleton: boolean;
-}) {
+function MainGridCards({ projectSlugs }: { projectSlugs: string[] }) {
   const ownerData = getOwnerData();
 
   return (
     <>
       <Card key="me" variant="item" data-card-role="about">
-        {skeleton ? (
-          <Skeleton className="size-full" />
-        ) : (
+        <MainGridCardBody name={mainGridCardTransitionName("me")}>
           <Suspense fallback={<Skeleton className="size-full" />}>
             <AboutMe />
           </Suspense>
-        )}
+        </MainGridCardBody>
       </Card>
       <Card key="toggle-theme" variant="item" data-card-role="chrome">
-        {skeleton ? (
-          <Skeleton className="size-full" />
-        ) : (
+        <MainGridCardBody name={mainGridCardTransitionName("toggle-theme")}>
           <Suspense
             fallback={
               <div className="flex size-full items-center justify-center">
@@ -88,19 +100,19 @@ function MainGridCards({
           >
             <ThemeToggle />
           </Suspense>
-        )}
+        </MainGridCardBody>
       </Card>
       <Card key="skills" variant="item" data-card-role="about">
-        {skeleton ? <Skeleton className="size-full" /> : <SkillsCard />}
+        <MainGridCardBody name={mainGridCardTransitionName("skills")}>
+          <SkillsCard />
+        </MainGridCardBody>
       </Card>
       <Card key="maps" variant="item" data-card-role="about">
-        {skeleton ? (
-          <MapCardSkeleton />
-        ) : (
+        <MainGridCardBody name={mainGridCardTransitionName("maps")}>
           <Suspense fallback={<MapCardSkeleton />}>
             <MapCard tooltip={ownerData.avatarMarkerTooltip} />
           </Suspense>
-        )}
+        </MainGridCardBody>
       </Card>
       <Card
         key="contributions"
@@ -108,23 +120,19 @@ function MainGridCards({
         data-card-role="activity"
         className="flex flex-col"
       >
-        {skeleton ? (
-          <ContributionsCardSkeleton />
-        ) : (
+        <MainGridCardBody name={mainGridCardTransitionName("contributions")}>
           <Suspense fallback={<ContributionsCardSkeleton />}>
             <ContributionsCardLoader />
           </Suspense>
-        )}
+        </MainGridCardBody>
       </Card>
       {projectSlugs.map((projectSlug, index) => (
         <Card key={projectSlug} variant="item" data-card-role="project">
-          {skeleton ? (
-            <ProjectCardSkeleton />
-          ) : (
+          <MainGridCardBody name={mainGridProjectTransitionName(index)}>
             <Suspense fallback={<ProjectCardSkeleton />}>
               <ProjectCard projectSlug={projectSlug} priority={index === 0} />
             </Suspense>
-          )}
+          </MainGridCardBody>
         </Card>
       ))}
     </>
@@ -160,43 +168,7 @@ export async function MainGrid({
         projectSlugs,
       }}
     >
-      <MainGridCards projectSlugs={projectSlugs} skeleton={false} />
-    </GridContainer>
-  );
-}
-
-async function MainGridSkeletonShell({
-  activeTab,
-  layoutPreset,
-  ssrInitialWidth,
-}: {
-  activeTab: TabsType;
-  layoutPreset: string | null;
-  ssrInitialWidth: number;
-}) {
-  const projectSlugs = await getProjectSlugs();
-  const layouts = getLayouts({
-    mode: MAIN_GRID_LAYOUT_MODE,
-    activeTab,
-    projectSlugs,
-    layoutPreset,
-  });
-  const allowedLayoutIds = mainGridAllowedLayoutIds(projectSlugs);
-
-  return (
-    <GridContainer
-      layouts={layouts}
-      mode={MAIN_GRID_LAYOUT_MODE}
-      ssrInitialWidth={ssrInitialWidth}
-      interactive={false}
-      persistOptions={{
-        mode: MAIN_GRID_LAYOUT_MODE,
-        itemIds: allowedLayoutIds,
-        activeTab,
-        projectSlugs,
-      }}
-    >
-      <MainGridCards projectSlugs={projectSlugs} skeleton />
+      <MainGridCards projectSlugs={projectSlugs} />
     </GridContainer>
   );
 }
@@ -215,69 +187,50 @@ export function MainGridShellSkeleton() {
         aria-hidden="true"
         className="col-span-2 aspect-square"
       >
-        <Skeleton className="size-full" />
+        <MainGridCardBody name={mainGridCardTransitionName("me")}>
+          <Skeleton className="size-full" />
+        </MainGridCardBody>
       </Card>
       <Card
         variant="item"
         aria-hidden="true"
         className="col-span-2 aspect-2/1 md:col-span-1 md:aspect-square"
       >
-        <Skeleton className="size-full" />
+        <MainGridCardBody name={mainGridCardTransitionName("maps")}>
+          <Skeleton className="size-full" />
+        </MainGridCardBody>
       </Card>
       <Card variant="item" aria-hidden="true" className="aspect-square">
-        <Skeleton className="size-full" />
+        <MainGridCardBody name={mainGridCardTransitionName("skills")}>
+          <Skeleton className="size-full" />
+        </MainGridCardBody>
       </Card>
       <Card variant="item" aria-hidden="true" className="aspect-square">
-        <Skeleton className="size-full" />
-      </Card>
-      <Card variant="item" aria-hidden="true" className="aspect-square">
-        <Skeleton className="size-full" />
-      </Card>
-      <Card variant="item" aria-hidden="true" className="aspect-square">
-        <Skeleton className="size-full" />
+        <MainGridCardBody name={mainGridCardTransitionName("toggle-theme")}>
+          <Skeleton className="size-full" />
+        </MainGridCardBody>
       </Card>
       <Card
         variant="item"
         aria-hidden="true"
         className="col-span-2 aspect-2/1 md:col-span-1 md:aspect-square"
       >
-        <ContributionsCardSkeleton />
+        <MainGridCardBody name={mainGridCardTransitionName("contributions")}>
+          <ContributionsCardSkeleton />
+        </MainGridCardBody>
       </Card>
-      <Card
-        variant="item"
-        aria-hidden="true"
-        className="col-span-2 aspect-2/1 md:col-span-1 md:aspect-square"
-      >
-        <ProjectCardSkeleton />
-      </Card>
+      {Array.from({ length: MAIN_GRID_PROJECT_SLOT_COUNT }, (_, index) => (
+        <Card
+          key={mainGridProjectTransitionName(index)}
+          variant="item"
+          aria-hidden="true"
+          className="aspect-square"
+        >
+          <MainGridCardBody name={mainGridProjectTransitionName(index)}>
+            <ProjectCardSkeleton />
+          </MainGridCardBody>
+        </Card>
+      ))}
     </div>
-  );
-}
-
-export function MainGridBootSkeleton({
-  ssrInitialWidth,
-}: {
-  ssrInitialWidth: number;
-}) {
-  return (
-    <MainGridSkeletonShell
-      activeTab="All"
-      layoutPreset={null}
-      ssrInitialWidth={ssrInitialWidth}
-    />
-  );
-}
-
-export function MainGridSkeleton({
-  ssrInitialWidth,
-}: {
-  ssrInitialWidth: number;
-}) {
-  return (
-    <MainGridSkeletonShell
-      activeTab={homeSearchParamsCache.get("activeTab")}
-      layoutPreset={homeSearchParamsCache.get("gridLayout")}
-      ssrInitialWidth={ssrInitialWidth}
-    />
   );
 }
