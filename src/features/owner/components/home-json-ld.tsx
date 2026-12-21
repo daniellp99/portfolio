@@ -10,16 +10,18 @@ import {
 
 export async function HomeJsonLd() {
   const ownerData = getOwnerData();
-  const projects = await getProjectSummaries();
   const ownerName = ownerData.name;
   const homeUrl = getCanonicalUrl("");
   const brandName = `${ownerName}'s Portfolio`;
-  const description =
-    (await renderAboutMeCached({
+  const [projects, renderedAboutMe] = await Promise.all([
+    getProjectSummaries(),
+    renderAboutMeCached({
       aboutMe: ownerData.aboutMe,
       name: ownerData.name,
       journeyStartAt: ownerData.journeyStartAt,
-    })) || brandName;
+    }),
+  ]);
+  const description = renderedAboutMe || brandName;
   const profileImage = getAbsoluteImageUrl(getOwnerAvatarPath());
 
   const personId = `${homeUrl}#person`;

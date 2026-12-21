@@ -62,7 +62,13 @@ function MainGridCards({
   return (
     <>
       <Card key="me" variant="item" data-card-role="about">
-        {skeleton ? <Skeleton className="size-full" /> : <AboutMe />}
+        {skeleton ? (
+          <Skeleton className="size-full" />
+        ) : (
+          <Suspense fallback={<Skeleton className="size-full" />}>
+            <AboutMe />
+          </Suspense>
+        )}
       </Card>
       <Card key="toggle-theme" variant="item" data-card-role="chrome">
         {skeleton ? (

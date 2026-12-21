@@ -111,8 +111,10 @@ export async function ImageGridFromSearchParams({
   images: Images;
   searchParams: PageSearchParams;
 }) {
-  await projectSearchParamsCache.parse(searchParams);
-  const headerList = await headers();
+  const [, headerList] = await Promise.all([
+    projectSearchParamsCache.parse(searchParams),
+    headers(),
+  ]);
   const ssrInitialWidth = gridInitialWidthFromHeaders(headerList);
 
   return (

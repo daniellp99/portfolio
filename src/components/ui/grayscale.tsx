@@ -14,6 +14,29 @@ type CardGrayscaleStyle = React.CSSProperties & {
   "--card-image"?: string;
 };
 
+const pressedClearers = new Set<() => void>();
+
+function clearAllPressed() {
+  for (const clear of pressedClearers) {
+    clear();
+  }
+}
+
+function subscribePressedClear(clear: () => void) {
+  pressedClearers.add(clear);
+  if (pressedClearers.size === 1) {
+    window.addEventListener("pointerup", clearAllPressed);
+    window.addEventListener("pointercancel", clearAllPressed);
+  }
+  return () => {
+    pressedClearers.delete(clear);
+    if (pressedClearers.size === 0) {
+      window.removeEventListener("pointerup", clearAllPressed);
+      window.removeEventListener("pointercancel", clearAllPressed);
+    }
+  };
+}
+
 export function CardGrayscale({
   image,
   children,
@@ -27,15 +50,9 @@ export function CardGrayscale({
 
   React.useEffect(() => {
     if (!pressed) return;
-    function clear() {
+    return subscribePressedClear(() => {
       setPressed(false);
-    }
-    window.addEventListener("pointerup", clear);
-    window.addEventListener("pointercancel", clear);
-    return () => {
-      window.removeEventListener("pointerup", clear);
-      window.removeEventListener("pointercancel", clear);
-    };
+    });
   }, [pressed]);
 
   const grayscaleStyle = {
