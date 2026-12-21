@@ -227,14 +227,11 @@ export async function MainGrid({
 
 export function MainGridShellSkeleton() {
   return (
-    <div
-      aria-busy="true"
-      className="grid w-full grid-cols-2 gap-3.75 p-3.75 md:grid-cols-4 md:gap-4 md:p-4"
-    >
+    <div aria-busy="true" className="main-grid-shell">
       <p className="sr-only" role="status">
         Loading…
       </p>
-      <div className="col-span-2 aspect-square">
+      <div className="main-grid-shell-item main-grid-shell-me">
         <MainGridCard
           name={mainGridCardTransitionName("me")}
           aria-hidden="true"
@@ -242,7 +239,7 @@ export function MainGridShellSkeleton() {
           <Skeleton className="size-full" />
         </MainGridCard>
       </div>
-      <div className="col-span-2 aspect-2/1 md:col-span-1 md:aspect-square">
+      <div className="main-grid-shell-item main-grid-shell-maps">
         <MainGridCard
           name={mainGridCardTransitionName("maps")}
           aria-hidden="true"
@@ -250,7 +247,7 @@ export function MainGridShellSkeleton() {
           <Skeleton className="size-full" />
         </MainGridCard>
       </div>
-      <div className="aspect-square">
+      <div className="main-grid-shell-item main-grid-shell-skills">
         <MainGridCard
           name={mainGridCardTransitionName("skills")}
           aria-hidden="true"
@@ -258,7 +255,7 @@ export function MainGridShellSkeleton() {
           <Skeleton className="size-full" />
         </MainGridCard>
       </div>
-      <div className="aspect-square">
+      <div className="main-grid-shell-item main-grid-shell-toggle-theme">
         <MainGridCard
           name={mainGridCardTransitionName("toggle-theme")}
           aria-hidden="true"
@@ -266,7 +263,7 @@ export function MainGridShellSkeleton() {
           <Skeleton className="size-full" />
         </MainGridCard>
       </div>
-      <div className="col-span-2 aspect-2/1 md:col-span-1 md:aspect-square">
+      <div className="main-grid-shell-item main-grid-shell-contributions">
         <MainGridCard
           name={mainGridCardTransitionName("contributions")}
           aria-hidden="true"
@@ -277,7 +274,7 @@ export function MainGridShellSkeleton() {
       {Array.from({ length: MAIN_GRID_PROJECT_SLOT_COUNT }, (_, index) => (
         <div
           key={mainGridProjectTransitionName(index)}
-          className="aspect-square"
+          className="main-grid-shell-item main-grid-shell-project"
         >
           <MainGridCard
             name={mainGridProjectTransitionName(index)}
