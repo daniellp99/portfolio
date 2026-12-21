@@ -45,8 +45,8 @@ function MainGridCardBody({
   children: ReactNode;
 }) {
   return (
-    <ViewTransition name={name} share="morph" default="none">
-      <div className="size-full">{children}</div>
+    <ViewTransition name={name} share="morph main-grid-card" default="none">
+      <div className="main-grid-card-body size-full">{children}</div>
     </ViewTransition>
   );
 }

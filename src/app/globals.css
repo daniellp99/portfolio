@@ -550,6 +550,14 @@ pre code {
   object-position: center;
 }
 
+.main-grid-card-body,
+::view-transition-group(.main-grid-card),
+::view-transition-old(.main-grid-card),
+::view-transition-new(.main-grid-card) {
+  overflow: clip;
+  border-radius: calc(var(--radius-4xl) - var(--spacing));
+}
+
 @keyframes via-blur {
   30% {
     filter: blur(3px);
