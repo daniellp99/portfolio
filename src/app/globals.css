@@ -550,11 +550,6 @@ pre code {
   object-position: center;
 }
 
-.main-grid-card-body {
-  overflow: clip;
-  border-radius: calc(var(--radius-4xl) - var(--spacing));
-}
-
 ::view-transition-group(.main-grid-card) {
   animation-duration: var(--duration-move);
   overflow: clip;

@@ -1,5 +1,11 @@
 import { connection } from "next/server";
-import { Suspense, ViewTransition, type ReactNode } from "react";
+import {
+  Suspense,
+  ViewTransition,
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -28,6 +34,7 @@ import { MAIN_GRID_LAYOUT_MODE } from "@/lib/site/constants";
 import { MAIN_GRID_PROJECT_SLOT_COUNT } from "@/lib/site/grid/config";
 import { mainGridAllowedLayoutIds } from "@/lib/site/grid";
 import { homeSearchParamsCache } from "@/lib/site/url-state";
+import { cn } from "@/lib/utils";
 
 function mainGridCardTransitionName(id: string) {
   return `main-grid-${id}`;
@@ -37,17 +44,54 @@ function mainGridProjectTransitionName(index: number) {
   return `main-grid-project-${index}`;
 }
 
-function MainGridCardBody({
+function MainGridCard({
   name,
   children,
+  flexCol = false,
+  ...cardProps
 }: {
   name: string;
   children: ReactNode;
-}) {
+  flexCol?: boolean;
+} & Omit<ComponentProps<typeof Card>, "variant" | "children">) {
   return (
     <ViewTransition name={name} share="main-grid-card" default="none">
-      <div className="main-grid-card-body size-full">{children}</div>
+      {flexCol ? (
+        <Card variant="item" className="size-full flex flex-col" {...cardProps}>
+          {children}
+        </Card>
+      ) : (
+        <Card variant="item" className="size-full" {...cardProps}>
+          {children}
+        </Card>
+      )}
     </ViewTransition>
+  );
+}
+
+function MainGridLayoutItem({
+  name,
+  children,
+  className,
+  style,
+  flexCol,
+  ...cardProps
+}: {
+  name: string;
+  children: ReactNode;
+  className?: string;
+  style?: CSSProperties;
+  flexCol?: boolean;
+} & Omit<
+  ComponentProps<typeof Card>,
+  "variant" | "children" | "className" | "style"
+>) {
+  return (
+    <div className={cn("size-full", className)} style={style}>
+      <MainGridCard name={name} flexCol={flexCol} {...cardProps}>
+        {children}
+      </MainGridCard>
+    </div>
   );
 }
 
@@ -77,63 +121,71 @@ function MainGridCards({ projectSlugs }: { projectSlugs: string[] }) {
 
   return (
     <>
-      <Card key="me" variant="item" data-card-role="about">
-        <MainGridCardBody name={mainGridCardTransitionName("me")}>
-          <Suspense fallback={<Skeleton className="size-full" />}>
-            <AboutMe />
-          </Suspense>
-        </MainGridCardBody>
-      </Card>
-      <Card key="toggle-theme" variant="item" data-card-role="chrome">
-        <MainGridCardBody name={mainGridCardTransitionName("toggle-theme")}>
-          <Suspense
-            fallback={
-              <div className="flex size-full items-center justify-center">
-                <div className="cancelDrag">
-                  <Skeleton
-                    variant="pill"
-                    className="h-10 w-full max-w-[calc(--spacing(10)*2+4px)]"
-                  />
-                </div>
-              </div>
-            }
-          >
-            <ThemeToggle />
-          </Suspense>
-        </MainGridCardBody>
-      </Card>
-      <Card key="skills" variant="item" data-card-role="about">
-        <MainGridCardBody name={mainGridCardTransitionName("skills")}>
-          <SkillsCard />
-        </MainGridCardBody>
-      </Card>
-      <Card key="maps" variant="item" data-card-role="about">
-        <MainGridCardBody name={mainGridCardTransitionName("maps")}>
-          <Suspense fallback={<MapCardSkeleton />}>
-            <MapCard tooltip={ownerData.avatarMarkerTooltip} />
-          </Suspense>
-        </MainGridCardBody>
-      </Card>
-      <Card
-        key="contributions"
-        variant="item"
-        data-card-role="activity"
-        className="flex flex-col"
+      <MainGridLayoutItem
+        key="me"
+        name={mainGridCardTransitionName("me")}
+        data-card-role="about"
       >
-        <MainGridCardBody name={mainGridCardTransitionName("contributions")}>
-          <Suspense fallback={<ContributionsCardSkeleton />}>
-            <ContributionsCardLoader />
-          </Suspense>
-        </MainGridCardBody>
-      </Card>
+        <Suspense fallback={<Skeleton className="size-full" />}>
+          <AboutMe />
+        </Suspense>
+      </MainGridLayoutItem>
+      <MainGridLayoutItem
+        key="toggle-theme"
+        name={mainGridCardTransitionName("toggle-theme")}
+        data-card-role="chrome"
+      >
+        <Suspense
+          fallback={
+            <div className="flex size-full items-center justify-center">
+              <div className="cancelDrag">
+                <Skeleton
+                  variant="pill"
+                  className="h-10 w-full max-w-[calc(--spacing(10)*2+4px)]"
+                />
+              </div>
+            </div>
+          }
+        >
+          <ThemeToggle />
+        </Suspense>
+      </MainGridLayoutItem>
+      <MainGridLayoutItem
+        key="skills"
+        name={mainGridCardTransitionName("skills")}
+        data-card-role="about"
+      >
+        <SkillsCard />
+      </MainGridLayoutItem>
+      <MainGridLayoutItem
+        key="maps"
+        name={mainGridCardTransitionName("maps")}
+        data-card-role="about"
+      >
+        <Suspense fallback={<MapCardSkeleton />}>
+          <MapCard tooltip={ownerData.avatarMarkerTooltip} />
+        </Suspense>
+      </MainGridLayoutItem>
+      <MainGridLayoutItem
+        key="contributions"
+        name={mainGridCardTransitionName("contributions")}
+        data-card-role="activity"
+        flexCol
+      >
+        <Suspense fallback={<ContributionsCardSkeleton />}>
+          <ContributionsCardLoader />
+        </Suspense>
+      </MainGridLayoutItem>
       {projectSlugs.map((projectSlug, index) => (
-        <Card key={projectSlug} variant="item" data-card-role="project">
-          <MainGridCardBody name={mainGridProjectTransitionName(index)}>
-            <Suspense fallback={<ProjectCardSkeleton />}>
-              <ProjectCard projectSlug={projectSlug} priority={index === 0} />
-            </Suspense>
-          </MainGridCardBody>
-        </Card>
+        <MainGridLayoutItem
+          key={projectSlug}
+          name={mainGridProjectTransitionName(index)}
+          data-card-role="project"
+        >
+          <Suspense fallback={<ProjectCardSkeleton />}>
+            <ProjectCard projectSlug={projectSlug} priority={index === 0} />
+          </Suspense>
+        </MainGridLayoutItem>
       ))}
     </>
   );
@@ -182,54 +234,58 @@ export function MainGridShellSkeleton() {
       <p className="sr-only" role="status">
         Loading…
       </p>
-      <Card
-        variant="item"
-        aria-hidden="true"
-        className="col-span-2 aspect-square"
-      >
-        <MainGridCardBody name={mainGridCardTransitionName("me")}>
-          <Skeleton className="size-full" />
-        </MainGridCardBody>
-      </Card>
-      <Card
-        variant="item"
-        aria-hidden="true"
-        className="col-span-2 aspect-2/1 md:col-span-1 md:aspect-square"
-      >
-        <MainGridCardBody name={mainGridCardTransitionName("maps")}>
-          <Skeleton className="size-full" />
-        </MainGridCardBody>
-      </Card>
-      <Card variant="item" aria-hidden="true" className="aspect-square">
-        <MainGridCardBody name={mainGridCardTransitionName("skills")}>
-          <Skeleton className="size-full" />
-        </MainGridCardBody>
-      </Card>
-      <Card variant="item" aria-hidden="true" className="aspect-square">
-        <MainGridCardBody name={mainGridCardTransitionName("toggle-theme")}>
-          <Skeleton className="size-full" />
-        </MainGridCardBody>
-      </Card>
-      <Card
-        variant="item"
-        aria-hidden="true"
-        className="col-span-2 aspect-2/1 md:col-span-1 md:aspect-square"
-      >
-        <MainGridCardBody name={mainGridCardTransitionName("contributions")}>
-          <ContributionsCardSkeleton />
-        </MainGridCardBody>
-      </Card>
-      {Array.from({ length: MAIN_GRID_PROJECT_SLOT_COUNT }, (_, index) => (
-        <Card
-          key={mainGridProjectTransitionName(index)}
-          variant="item"
+      <div className="col-span-2 aspect-square">
+        <MainGridCard
+          name={mainGridCardTransitionName("me")}
           aria-hidden="true"
+        >
+          <Skeleton className="size-full" />
+        </MainGridCard>
+      </div>
+      <div className="col-span-2 aspect-2/1 md:col-span-1 md:aspect-square">
+        <MainGridCard
+          name={mainGridCardTransitionName("maps")}
+          aria-hidden="true"
+        >
+          <Skeleton className="size-full" />
+        </MainGridCard>
+      </div>
+      <div className="aspect-square">
+        <MainGridCard
+          name={mainGridCardTransitionName("skills")}
+          aria-hidden="true"
+        >
+          <Skeleton className="size-full" />
+        </MainGridCard>
+      </div>
+      <div className="aspect-square">
+        <MainGridCard
+          name={mainGridCardTransitionName("toggle-theme")}
+          aria-hidden="true"
+        >
+          <Skeleton className="size-full" />
+        </MainGridCard>
+      </div>
+      <div className="col-span-2 aspect-2/1 md:col-span-1 md:aspect-square">
+        <MainGridCard
+          name={mainGridCardTransitionName("contributions")}
+          aria-hidden="true"
+        >
+          <ContributionsCardSkeleton />
+        </MainGridCard>
+      </div>
+      {Array.from({ length: MAIN_GRID_PROJECT_SLOT_COUNT }, (_, index) => (
+        <div
+          key={mainGridProjectTransitionName(index)}
           className="aspect-square"
         >
-          <MainGridCardBody name={mainGridProjectTransitionName(index)}>
+          <MainGridCard
+            name={mainGridProjectTransitionName(index)}
+            aria-hidden="true"
+          >
             <ProjectCardSkeleton />
-          </MainGridCardBody>
-        </Card>
+          </MainGridCard>
+        </div>
       ))}
     </div>
   );
