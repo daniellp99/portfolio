@@ -68,9 +68,6 @@ export const GRID_SECTION_MAX_WIDTH = {
   xl: 1200,
 } as const;
 
-export const GRID_SECTION_CLASS_NAME =
-  "mx-auto block w-full max-w-93.75 md:max-w-200 xl:max-w-300";
-
 const GRID_SECTION_VIEWPORT = {
   md: 768,
   xl: 1280,

@@ -10,7 +10,6 @@ import { ContributionsErrorCells } from "@/features/contributions/components/par
 import { ContributionsLoadingCells } from "@/features/contributions/components/parts/loading-cells";
 import { getClientCachedContributionsPromise } from "@/features/contributions/lib/contributions-promise-cache";
 import { isCurrentContributionsMonth } from "@/features/contributions/lib/contributions-month";
-import { CONTRIBUTIONS_PENDING_PULSE_CLASS } from "@/lib/site/constants";
 import { cn } from "@/lib/utils";
 
 import type { GithubContributionMonthResponse } from "@/lib/schemas/github-contributions";
@@ -50,7 +49,7 @@ export function ContributionsCells({
     <section
       className={cn(
         "grid place-items-stretch [grid-template-areas:'cells']",
-        isStale && CONTRIBUTIONS_PENDING_PULSE_CLASS,
+        isStale && "animate-pulse motion-reduce:animate-none",
       )}
       data-pending={isStale || undefined}
       data-month-key={cacheKey}

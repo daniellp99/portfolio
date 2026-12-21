@@ -12,9 +12,3 @@ export type GridLayoutMode =
 export const MAIN_GRID_TABPANEL_ID = "main-grid" as const;
 
 export const CONTRIBUTIONS_TZ = "UTC" as const;
-
-export const CONTRIBUTIONS_HEATMAP_PEER_PENDING_CLASS =
-  "motion-reduce:animate-none group-has-data-[pending=true]/card:animate-pulse peer-has-data-[pending=true]/retry:animate-pulse" as const;
-
-export const CONTRIBUTIONS_PENDING_PULSE_CLASS =
-  "motion-reduce:animate-none animate-pulse" as const;

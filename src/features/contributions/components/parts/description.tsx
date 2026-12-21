@@ -4,11 +4,7 @@ import { formatInTimeZone } from "date-fns-tz";
 import { useDeferredValue, type ReactNode } from "react";
 
 import { getMonthStartInZone } from "@/features/contributions/lib/calendar-projection";
-import {
-  CONTRIBUTIONS_HEATMAP_PEER_PENDING_CLASS,
-  CONTRIBUTIONS_PENDING_PULSE_CLASS,
-  CONTRIBUTIONS_TZ,
-} from "@/lib/site/constants";
+import { CONTRIBUTIONS_TZ } from "@/lib/site/constants";
 import { cn } from "@/lib/utils";
 
 export function ContributionsDescription({
@@ -32,8 +28,8 @@ export function ContributionsDescription({
   return (
     <span
       className={cn(
-        CONTRIBUTIONS_HEATMAP_PEER_PENDING_CLASS,
-        isStale && CONTRIBUTIONS_PENDING_PULSE_CLASS,
+        "group-has-data-[pending=true]/card:animate-pulse peer-has-data-[pending=true]/retry:animate-pulse motion-reduce:animate-none",
+        isStale && "animate-pulse motion-reduce:animate-none",
       )}
       data-pending={isStale || undefined}
     >

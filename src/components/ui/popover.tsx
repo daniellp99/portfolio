@@ -47,23 +47,6 @@ function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
 }
 
-const popoverViewportClassName = cn(
-  "relative isolate w-full min-w-0 overflow-hidden",
-  // eslint-disable-next-line shadcn/no-raw-colors -- Base UI viewport exit animation; `forwards` is fill-mode, not a palette color.
-  "**:data-previous:pointer-events-none **:data-previous:absolute **:data-previous:inset-0 **:data-previous:z-10 **:data-previous:fill-mode-forwards",
-  "**:data-previous:animate-out **:data-previous:fade-out-0",
-  "**:data-current:relative **:data-current:z-20",
-  "[&:has([data-previous])_[data-current]]:animate-in [&:has([data-previous])_[data-current]]:fade-in-0",
-  "[&[data-activation-direction*='left']_[data-current]]:slide-in-from-left-1",
-  "[&[data-activation-direction*='left']_[data-previous]]:slide-out-to-right-1",
-  "[&[data-activation-direction*='right']_[data-current]]:slide-in-from-right-1",
-  "[&[data-activation-direction*='right']_[data-previous]]:slide-out-to-left-1",
-  "[&[data-activation-direction*='up']_[data-current]]:slide-in-from-top-1",
-  "[&[data-activation-direction*='up']_[data-previous]]:slide-out-to-bottom-1",
-  "[&[data-activation-direction*='down']_[data-current]]:slide-in-from-bottom-1",
-  "[&[data-activation-direction*='down']_[data-previous]]:slide-out-to-top-1",
-);
-
 function PopoverContent({
   className,
   variant = "default",
@@ -95,7 +78,22 @@ function PopoverContent({
         >
           <PopoverPrimitive.Viewport
             data-slot="popover-viewport"
-            className={popoverViewportClassName}
+            className={cn(
+              "relative isolate w-full min-w-0 overflow-hidden",
+              // eslint-disable-next-line shadcn/no-raw-colors -- Base UI viewport exit animation; `forwards` is fill-mode, not a palette color.
+              "**:data-previous:pointer-events-none **:data-previous:absolute **:data-previous:inset-0 **:data-previous:z-10 **:data-previous:fill-mode-forwards",
+              "**:data-previous:animate-out **:data-previous:fade-out-0",
+              "**:data-current:relative **:data-current:z-20",
+              "[&:has([data-previous])_[data-current]]:animate-in [&:has([data-previous])_[data-current]]:fade-in-0",
+              "[&[data-activation-direction*='left']_[data-current]]:slide-in-from-left-1",
+              "[&[data-activation-direction*='left']_[data-previous]]:slide-out-to-right-1",
+              "[&[data-activation-direction*='right']_[data-current]]:slide-in-from-right-1",
+              "[&[data-activation-direction*='right']_[data-previous]]:slide-out-to-left-1",
+              "[&[data-activation-direction*='up']_[data-current]]:slide-in-from-top-1",
+              "[&[data-activation-direction*='up']_[data-previous]]:slide-out-to-bottom-1",
+              "[&[data-activation-direction*='down']_[data-current]]:slide-in-from-bottom-1",
+              "[&[data-activation-direction*='down']_[data-previous]]:slide-out-to-top-1",
+            )}
           >
             {children}
           </PopoverPrimitive.Viewport>
