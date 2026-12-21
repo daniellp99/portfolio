@@ -6,12 +6,12 @@ import DirectionalTransition from "@/components/DirectionalTransition";
 import {
   MainGrid,
   MainGridBootSkeleton,
+  MainGridShellSkeleton,
   MainGridSkeleton,
 } from "@/features/home/components/main-grid";
 import { HomeJsonLd } from "@/features/owner/components/home-json-ld";
 import { getOwnerData } from "@/features/owner/owner-queries";
 import { MAIN_GRID_TABPANEL_ID } from "@/lib/site/constants";
-import { gridSectionInitialWidth } from "@/lib/site/grid";
 import { buildHomeMetadata } from "@/lib/site/metadata";
 import {
   homeSearchParamsCache,
@@ -77,13 +77,7 @@ export default function HomePage(props: { searchParams: PageSearchParams }) {
         aria-label="Portfolio grid"
         className="group/main mx-auto block w-full max-w-93.75 md:max-w-200 xl:max-w-300"
       >
-        <Suspense
-          fallback={
-            <MainGridBootSkeleton
-              ssrInitialWidth={gridSectionInitialWidth(1350)}
-            />
-          }
-        >
+        <Suspense fallback={<MainGridShellSkeleton />}>
           <HomeGrid searchParams={props.searchParams} />
         </Suspense>
       </section>

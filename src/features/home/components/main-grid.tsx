@@ -201,6 +201,59 @@ async function MainGridSkeletonShell({
   );
 }
 
+export function MainGridShellSkeleton() {
+  return (
+    <div
+      aria-busy="true"
+      className="grid w-full grid-cols-2 gap-3.75 p-3.75 md:grid-cols-4 md:gap-4 md:p-4"
+    >
+      <p className="sr-only" role="status">
+        Loading…
+      </p>
+      <Card
+        variant="item"
+        aria-hidden="true"
+        className="col-span-2 aspect-square"
+      >
+        <Skeleton className="size-full" />
+      </Card>
+      <Card
+        variant="item"
+        aria-hidden="true"
+        className="col-span-2 aspect-2/1 md:col-span-1 md:aspect-square"
+      >
+        <Skeleton className="size-full" />
+      </Card>
+      <Card variant="item" aria-hidden="true" className="aspect-square">
+        <Skeleton className="size-full" />
+      </Card>
+      <Card variant="item" aria-hidden="true" className="aspect-square">
+        <Skeleton className="size-full" />
+      </Card>
+      <Card variant="item" aria-hidden="true" className="aspect-square">
+        <Skeleton className="size-full" />
+      </Card>
+      <Card variant="item" aria-hidden="true" className="aspect-square">
+        <Skeleton className="size-full" />
+      </Card>
+      <Card
+        variant="item"
+        aria-hidden="true"
+        className="col-span-2 aspect-2/1 md:col-span-1 md:aspect-square"
+      >
+        <ContributionsCardSkeleton />
+      </Card>
+      <Card
+        variant="item"
+        aria-hidden="true"
+        className="col-span-2 aspect-2/1 md:col-span-1 md:aspect-square"
+      >
+        <ProjectCardSkeleton />
+      </Card>
+    </div>
+  );
+}
+
 export function MainGridBootSkeleton({
   ssrInitialWidth,
 }: {
