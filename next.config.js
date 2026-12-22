@@ -43,7 +43,7 @@ const nextConfig = {
     // (or temporarily "security") when responding to a patch-only advisory.
     agentUpgrade: "latest",
     agentFeedback: true,
-    // Built-in `/_next/mcp` for next-devtools-mcp / next-dev-loop (default true).
+    // Built-in `/_next/mcp` for next-devtools-mcp (default true).
     mcpServer: true,
     requestInsights: true,
     turbopackRustReactCompiler: true,

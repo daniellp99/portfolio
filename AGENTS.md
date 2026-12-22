@@ -49,7 +49,7 @@ Useful entry points: `app/guides/ai-agents.md`, `app/guides/mcp.md`, `app/guides
 - Start (or reuse) the Turbopack dev server: `bun run dev`. PID/port/URL live in `.next/dev/lock` — prefer the existing server instead of starting a second one.
 - Browser warnings/errors forward to the terminal via `logging.browserToTerminal` in `next.config.js`.
 - Next.js MCP endpoint: `/_next/mcp` (enabled; `experimental.mcpServer: true`). Project `.mcp.json` wires `next-devtools-mcp` so agents can call `get_errors`, `get_logs`, `get_routes`, `get_compilation_issues`, `compile_route`, `get_request_insights`, etc.
-- Browser view: install `agent-browser` (`npm i -g agent-browser@latest` when policy allows) and use the `next-dev-loop` skill to cross-check DOM/console/React tree against `/_next/mcp`.
+- Browser view: install `agent-browser` (`npm i -g agent-browser@latest` when policy allows) and cross-check DOM/console/React tree against `/_next/mcp`.
 
 ## Verification commands
 
@@ -66,14 +66,9 @@ While iterating in `next dev`, prefer MCP `get_compilation_issues` / `compile_ro
 
 ## Skills
 
-Workflow Skills live under `.agents/skills/` (locked in `skills-lock.json`):
+Use skills Grok Build already has installed. Prefer Vercel plugin skills such as `nextjs`, `next-cache-components`, and `react-best-practices`, plus `modern-web-guidance` and `shadcn`.
 
-| Skill                                | Use when                                                    |
-| ------------------------------------ | ----------------------------------------------------------- |
-| `next-dev-loop`                      | Edit → verify against running `next dev` + browser          |
-| `next-partial-prefetching-optimizer` | Tune Link-grid prefetch contracts after Partial Prefetching |
-
-Cache Components and Partial Prefetching are already adopted (`cacheComponents` / `partialPrefetching` in `next.config.js`). Framework knowledge comes from the bundled docs above; Skills cover multi-step workflows only.
+Cache Components and Partial Prefetching are already adopted (`cacheComponents` / `partialPrefetching` in `next.config.js`). Framework knowledge comes from the bundled docs above.
 
 ## Testing / Instant navigation
 
