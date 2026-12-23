@@ -3,4 +3,4 @@ description: Next.js agentic development — version-matched docs, MCP, verifica
 alwaysApply: true
 ---
 
-Before writing Next.js code, follow `AGENTS.md` and read the matching guide under `node_modules/next/dist/docs/` (search `llms.txt` by topic first). Prefer the Next.js DevTools MCP (`next-devtools` in `.mcp.json`) and the `next-dev-loop` skill for runtime verification while `bun run dev` is running. After edits, run `bun run lint` (and `bun run typecheck` / `bun run knip` when the change warrants it).
+Before writing Next.js code, follow `AGENTS.md` and read the matching guide under `node_modules/next/dist/docs/` (search `llms.txt` by topic first). After editing app code, verify the running app with the installed `next-dev-loop` skill while `bun run dev` is running. After edits, run `bun run lint` (and `bun run typecheck` / `bun run knip` when the change warrants it).
